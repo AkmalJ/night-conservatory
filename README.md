@@ -23,8 +23,12 @@ sprouts by the rug. Find every lie before the lanterns dim.
   shape change, direction flip, pattern change, time/position shift —
   catalogued in the field guide, each stamped CAUGHT once you have caught
   that kind of lie yourself.
-- A sleeping cat in every scene, plus the residents: an owl, a kitten, a
-  hedgehog, a frog, a snail, a mouse, a bee and a dragonfly.
+- A sleeping cat in every scene, an owl and a bird on the sill, and the
+  rest of the residents — a kitten, a hedgehog, a frog, a snail, a mouse,
+  a bee and a dragonfly — celebrating on the title, map and clear screens.
+  The pictures are laid out on a tidy grid: symmetric bunting, shelves
+  with even baselines, and breathing room around every silhouette, so
+  the festivity never hides a lie.
 
 ## How to play
 

@@ -270,7 +270,7 @@ function sfx(kind){
 window.__audio={probe:()=>({ctx:AU.ctx?AU.ctx.state:'none',
   gain:AU.gain?AU.gain.gain.value:null,muted:AU.muted,notes:AU.notes})};
 /* ---------------- the conservatory scene (panel-local 590x520) -------- */
-function drawCat(x,y,s,tailUp,t,body){
+function drawCat(x,y,s,tailUp,t,body,awake){
   body=body||'#e8a558';ctx.save();ctx.translate(x,y);ctx.scale(s,s);
   shadow(0,34,86);
   /* rug */
@@ -308,9 +308,23 @@ function drawCat(x,y,s,tailUp,t,body){
   ctx.strokeStyle='rgba(160,90,40,.65)';ctx.lineWidth=4;ctx.lineCap='round';
   [-18,0,18].forEach(dx=>{ctx.beginPath();ctx.moveTo(dx,-76);
     ctx.quadraticCurveTo(dx+3,-64,dx,-56);ctx.stroke();});
-  /* sleeping face */
-  ctx.strokeStyle=INK;ctx.lineWidth=4;
-  [-22,22].forEach(dx=>{ctx.beginPath();ctx.arc(dx,-42,10,0.25,Math.PI-0.25);ctx.stroke();});
+  /* face: asleep everywhere except the clear celebration, where she
+     wakes — open eyes, raised paw, no sleep motes */
+  if(awake){
+    [-22,22].forEach(dx=>{ctx.fillStyle='#fff';ell(dx,-42,10,12);ctx.fill();
+      ctx.fillStyle='#2e6f6a';circ(dx,-41,6.4);ctx.fill();
+      ctx.fillStyle=INK;circ(dx,-41,3.2);ctx.fill();
+      ctx.fillStyle='#fff';circ(dx+2.4,-44,1.9);ctx.fill();});
+    ctx.strokeStyle=body;ctx.lineWidth=15;ctx.lineCap='round';ctx.beginPath();
+    ctx.moveTo(56,16);ctx.quadraticCurveTo(92,-6,88,-44);ctx.stroke();
+    ctx.fillStyle='#f9dcae';ell(88,-50,13,15);ctx.fill();
+    ctx.strokeStyle='rgba(160,90,40,.65)';ctx.lineWidth=2.6;
+    [-6,0,6].forEach(dx=>{ctx.beginPath();ctx.moveTo(88+dx,-60);
+      ctx.lineTo(88+dx,-50);ctx.stroke();});
+  }else{
+    ctx.strokeStyle=INK;ctx.lineWidth=4;
+    [-22,22].forEach(dx=>{ctx.beginPath();ctx.arc(dx,-42,10,0.25,Math.PI-0.25);ctx.stroke();});
+  }
   ctx.fillStyle='#c96a5a';ctx.beginPath();ctx.moveTo(-6,-28);ctx.lineTo(6,-28);
   ctx.lineTo(0,-20);ctx.closePath();ctx.fill();
   ctx.strokeStyle=INK;ctx.lineWidth=3;ctx.beginPath();
@@ -330,10 +344,10 @@ function drawCat(x,y,s,tailUp,t,body){
   ctx.arc(0,-22,40,0.55,Math.PI-0.55);ctx.stroke();
   ctx.fillStyle=GOLD2;circ(0,16,8);ctx.fill();
   ctx.strokeStyle='#9a7a2e';ctx.lineWidth=2;circ(0,16,8);ctx.stroke();
-  /* sleep motes */
-  const bob=Math.sin(t*1.4)*3;
-  txt('z',64,-78+bob,'italic bold 22px '+SERIF,'rgba(31,61,43,.75)');
-  txt('z',82,-98-bob,'italic bold 30px '+SERIF,'rgba(31,61,43,.55)');
+  /* sleep motes, only while she sleeps */
+  if(!awake){const bob=Math.sin(t*1.4)*3;
+    txt('z',64,-78+bob,'italic bold 22px '+SERIF,'rgba(31,61,43,.75)');
+    txt('z',82,-98-bob,'italic bold 30px '+SERIF,'rgba(31,61,43,.55)');}
   ctx.restore();
 }
 function drawOwl(x,y,s){
@@ -693,6 +707,22 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
   [[300,262],[336,248],[372,268]].forEach(([bx,by])=>{
     ctx.beginPath();ctx.moveTo(bx-12,by);ctx.quadraticCurveTo(bx-4,by-8,bx,by);
     ctx.quadraticCurveTo(bx+4,by-8,bx+12,by);ctx.stroke();});
+  /* v9: the window centre itself lives — moon halo rings, a shooting
+     star, a second bird flock lower down and a lit path of stepping
+     stones climbing to the village. All unconditional. */
+  ctx.strokeStyle='rgba(255,233,176,.30)';ctx.lineWidth=2.4;
+  circ(338,150,58);ctx.stroke();
+  ctx.strokeStyle='rgba(255,233,176,.16)';circ(338,150,74);ctx.stroke();
+  ctx.strokeStyle='rgba(255,243,214,.85)';ctx.lineWidth=3;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(214,196);ctx.lineTo(258,226);ctx.stroke();
+  star4(212,194,8,'#fff3d6');
+  ctx.strokeStyle='rgba(20,40,30,.75)';ctx.lineWidth=2.4;
+  [[246,292],[282,280],[318,294]].forEach(([bx,by])=>{
+    ctx.beginPath();ctx.moveTo(bx-10,by);ctx.quadraticCurveTo(bx-3,by-7,bx,by);
+    ctx.quadraticCurveTo(bx+3,by-7,bx+10,by);ctx.stroke();});
+  ctx.fillStyle='rgba(255,233,176,.55)';
+  [[286,418],[300,404],[314,392],[328,380]].forEach(([fx,fy])=>{
+    ell(fx,fy,11,4);ctx.fill();});
   for(let i=0;i<5;i++){const fx=ax+20+sr()*(aw-40),fy=300+sr()*110;
     glow(fx,fy,11,'rgba(255,233,150,.55)');
     ctx.fillStyle='#ffe996';circ(fx,fy,2.2);ctx.fill();}
@@ -977,11 +1007,14 @@ function button(x,y,w,h,label,action,alt){
   ctx.strokeStyle='rgba(230,200,120,.6)';ctx.lineWidth=1.4;
   rr(x+5,y+5,w-10,h-10,(h-10)/2);ctx.stroke();
   ctx.fillStyle='rgba(255,255,255,.14)';rr(x+8,y+6,w-16,h*0.36,h*0.18);ctx.fill();
-  ctx.fillStyle='rgba(20,48,31,.55)';circ(x+30,y+h/2,15);ctx.fill();
-  ctx.strokeStyle=GOLD2;ctx.lineWidth=1.8;circ(x+30,y+h/2,15);ctx.stroke();
-  star4(x+30,y+h/2,8,GOLD2);
-  leafShape(x+w-42,y+h/2+4,26,10,-0.45,'rgba(230,200,120,.8)');
-  txt(label,x+w/2+6,y+h/2+1,'bold 21px '+SERIF,CREAM);
+  /* v9: narrow buttons skip the medallion/leaf so they never cover
+     the label (title Scenes/Guide) */
+  if(w>=170){
+    ctx.fillStyle='rgba(20,48,31,.55)';circ(x+30,y+h/2,15);ctx.fill();
+    ctx.strokeStyle=GOLD2;ctx.lineWidth=1.8;circ(x+30,y+h/2,15);ctx.stroke();
+    star4(x+30,y+h/2,8,GOLD2);
+    leafShape(x+w-42,y+h/2+4,26,10,-0.45,'rgba(230,200,120,.8)');}
+  txt(label,x+w/2+(w>=170?6:0),y+h/2+1,'bold 21px '+SERIF,CREAM);
 }
 function medallion(x,y,r,big,small){
   for(let i=0;i<9;i++){const a=Math.PI*(0.72+i*0.07);
@@ -1036,12 +1069,13 @@ function drawBattle(){
   const i=G.scene,wing=WINGS[(i/4)|0],shakeX=G.shake>0?Math.sin(G.time*70)*5*G.shake:0;
   /* header zone y12-84, pill row y88-112, panels from y112: the
      DIFFERENCES LEFT pill sits in its own row and never overlaps a panel */
+  /* v9: header says each thing once — scene left, depth right,
+     the counter medallion alone carries how many are left */
   plaque(24,12,520,72);
-  txt('The Night Conservatory',52,38,'bold 32px '+SERIF,CREAM,'left');
-  txt((wing.name+' · '+SCENES[i][0]).toUpperCase(),54,66,'bold 15px '+SANS,GOLD2,'left');
-  txt('SCENE '+(i+1)+' / 12',516,66,'bold 15px '+SANS,CREAM,'right');
+  txt(SCENES[i][0],52,38,'bold 32px '+SERIF,CREAM,'left');
+  txt((wing.name+' · scene '+(i+1)+' of 12').toUpperCase(),54,66,'bold 15px '+SANS,GOLD2,'left');
   plaque(736,12,520,72);
-  txt('12 SCENES · 108 DIFFERENCES',996,28,'bold 17px '+SANS,GOLD2);
+  txt('108 DIFFERENCES IN ALL',996,28,'bold 17px '+SANS,GOLD2);
   ctx.strokeStyle='rgba(230,200,120,.55)';ctx.lineWidth=1.6;ctx.beginPath();
   ctx.moveTo(760,40);ctx.lineTo(1232,40);ctx.stroke();
   /* v8: three big stats only — streak moves beside the counter,
@@ -1088,9 +1122,11 @@ function drawBattle(){
       ctx.lineTo(G.reticle.x+c2,G.reticle.y+d2);});ctx.stroke();
     star4(G.reticle.x,G.reticle.y,7,RUST);}
   ctx.restore();
-  rr(500,86,280,26,13);ctx.fillStyle=DEEP;ctx.fill();
-  ctx.strokeStyle=GOLD;ctx.lineWidth=2;rr(500,86,280,26,13);ctx.stroke();
-  txt(left()+' LEFT · '+fmtTime(G.timer)+' · ★ x'+G.streak,640,100,
+  /* v9: one counter only — the medallion number; this pill carries
+     just the clock and the streak, no repeated LEFT */
+  rr(532,86,216,26,13);ctx.fillStyle=DEEP;ctx.fill();
+  ctx.strokeStyle=GOLD;ctx.lineWidth=2;rr(532,86,216,26,13);ctx.stroke();
+  txt(fmtTime(G.timer)+' left · ★ x'+G.streak,640,100,
     'bold 16px '+SANS,G.timer<20?'#ff9a7a':CREAM);
   /* footer ribbon */
   plaque(24,644,1232,58);
@@ -1177,55 +1213,75 @@ function drawTitle(){
   txt('108 differences hiding in the leaves.',302,418,'italic 20px '+SERIF,'#6b7a5e');
   /* v8: depth is the focal plaque, not two small medallions */
   plaque(92,444,420,52);
-  txt('12 SCENES · 108 DIFFERENCES',302,462,'bold 24px '+SANS,CREAM);
+  txt('12 SCENES · 108 DIFFERENCES',302,462,'bold 21px '+SANS,CREAM);
   txt('7 WAYS THE SECOND PICTURE LIES',302,484,'bold 13px '+SANS,GOLD2);
-  /* symmetric button grid: equal widths, Begin leads */
-  button(92,510,204,52,'Begin  →',()=>{G.screen='map';});
-  button(308,510,204,52,'Scenes',()=>{G.screen='map';});
-  button(200,574,204,52,'Field guide',()=>{G.screen='guide';},true);
+  /* v9: one button row, one hierarchy — Begin wide and deep-green,
+     Scenes and Field guide equal parchment secondaries beside it */
+  button(92,510,196,56,'Begin  →',()=>{G.screen='map';});
+  button(300,510,104,56,'Scenes',()=>{G.screen='map';},true);
+  button(416,510,96,56,'Guide',()=>{G.screen='guide';},true);
+  txt('mouse or arrows + Enter · H hint · M sound',302,592,
+    'bold 15px '+SANS,'rgba(247,239,219,.85)');
   /* v8: the mechanic itself on the title — a mini pair, original vs
      second picture, three green rings already found */
   const mini=(mx,second,label,extra)=>{
     ctx.save();ctx.translate(mx,128);ctx.scale(0.468,0.468);
     drawPanel(0,0,3,second,sceneDiffs(3).map(d=>d.id),G.time);
     ctx.restore();
-    rr(mx+10,138,extra?196:132,30,15);ctx.fillStyle=DEEP;ctx.fill();
-    ctx.strokeStyle=GOLD;ctx.lineWidth=2;rr(mx+10,138,extra?196:132,30,15);ctx.stroke();
-    txt(label,mx+24,154,'bold 15px '+SANS,CREAM,'left');
-    if(extra)txt(extra,mx+196,154,'bold 15px '+SANS,GOLD2,'right');};
+    /* v9: label pill sized from the measured text, never mepet tepi */
+    ctx.font='bold 15px '+SANS;
+    const lw=ctx.measureText(label).width+(extra?86:44);
+    rr(mx+10,138,lw,30,15);ctx.fillStyle=DEEP;ctx.fill();
+    ctx.strokeStyle=GOLD;ctx.lineWidth=2;rr(mx+10,138,lw,30,15);ctx.stroke();
+    leafShape(mx+18,159,20,8,-0.5,GOLD2);
+    txt(label,mx+44,154,'bold 15px '+SANS,CREAM,'left');
+    if(extra)txt(extra,mx+10+lw-14,154,'bold 15px '+SANS,GOLD2,'right');};
   mini(622,false,'ORIGINAL',null);
   mini(922,true,'SECOND PICTURE','7 LIES');
-  ['mushroom','moon','can'].forEach(id=>{
+  /* v9: three finds far apart in the thumbnail — moon, shelfpot, book —
+     the old can/mushroom pair stacked at mini scale and spilled out,
+     and hangpot's ring covered the label pill */
+  ['moon','shelfpot','book'].forEach(id=>{
     const d=SLOTS.find(s=>s.id===id);
     [622,922].forEach(mx=>{
-      const cx=mx+d.x*0.468,cy=128+d.y*0.468;
-      ctx.strokeStyle='#1d9e4b';ctx.lineWidth=5;circ(cx,cy,17);ctx.stroke();
+      const cx=clamp(mx+d.x*0.468,mx+24,mx+252),
+        cy=clamp(128+d.y*0.468,152,348);
+      ctx.strokeStyle='#1d9e4b';ctx.lineWidth=5;circ(cx,cy,16);ctx.stroke();
       ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.8;
-      circ(cx,cy,21);ctx.stroke();
-      ctx.fillStyle='#1d9e4b';circ(cx+17,cy-17,10);ctx.fill();
+      circ(cx,cy,20);ctx.stroke();
+      const bx=cx+(cx>mx+200?-16:16),by=cy-16;
+      ctx.fillStyle='#1d9e4b';circ(bx,by,10);ctx.fill();
       ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();
-      ctx.moveTo(cx+12.4,cy-17);ctx.lineTo(cx+15.8,cy-12.8);
-      ctx.lineTo(cx+22,cy-21.4);ctx.stroke();});});
+      ctx.moveTo(bx-4.6,by);ctx.lineTo(bx-1.2,by+4.2);
+      ctx.lineTo(bx+5,by-4.4);ctx.stroke();});});
   /* counter pill between the pair and the depth plaque */
   rr(782,392,270,40,20);ctx.fillStyle=DEEP;ctx.fill();
   ctx.strokeStyle=GOLD;ctx.lineWidth=2.4;rr(782,392,270,40,20);ctx.stroke();
   txt('4  DIFFERENCES LEFT',917,413,'bold 20px '+SANS,CREAM);
   parchment(622,452,576,86);
-  txt('Found so far: a mushroom sprouted · the moon filled in',910,482,
+  txt('Found so far: the moon filled in · a shelf pot turned teal',910,482,
     'italic 20px '+SERIF,INK);
-  txt('the can turned rust — 4 still hiding',910,512,'italic 20px '+SERIF,'#6b7a5e');
-  /* controls as a cream pill in the button row's rhythm */
-  rr(712,556,410,44,22);ctx.fillStyle='#fbf5e2';ctx.fill();
-  ctx.strokeStyle=GOLD;ctx.lineWidth=2;rr(712,556,410,44,22);ctx.stroke();
-  txt('mouse or arrows + Enter · H hint · M sound',917,579,
-    'bold 16px '+SANS,INK);
-  /* residents whole on a floor strip, contact shadows, nothing clipped */
-  ctx.fillStyle='rgba(31,61,43,.16)';rr(52,652,1176,44,22);ctx.fill();
+  txt('a book changed colour — 4 still hiding',910,512,'italic 20px '+SERIF,'#6b7a5e');
+  /* v9: the three wings named as equal chips — structure, not a
+     technical controls sticker (controls sit under the buttons) */
+  WINGS.forEach((wing,wI)=>{
+    const cx=622+wI*196;
+    plaque(cx,556,184,44);
+    txt(wing.name.toUpperCase(),cx+92,579,'bold 16px '+SANS,CREAM);});
+  /* v9: residents whole and larger on a planted floor strip — soil,
+     flower row and contact shadows, part of the scene not stickers */
+  ctx.fillStyle='rgba(31,61,43,.20)';rr(52,646,1176,56,24);ctx.fill();
   ctx.strokeStyle='rgba(201,162,75,.7)';ctx.lineWidth=2;
-  rr(52,652,1176,44,22);ctx.stroke();
-  drawHedgehog(150,660,0.44);drawFrog(330,662,0.44);
-  drawSnail(510,664,0.44);drawBee(690,660,0.56,G.time);
-  drawMouse(870,662,0.46);drawButterfly(1040,660,0.48,'#d97a8a','#e8a558');
+  rr(52,646,1176,56,24);ctx.stroke();
+  for(let i=0;i<30;i++){const fx=76+i*39;
+    leafShape(fx-8,700,17,7,-0.7,i%2?LEAF2:SAGE);
+    leafShape(fx+8,700,17,7,Math.PI+0.7,i%2?SAGE:LEAF2);
+    ctx.fillStyle=['#d97a8a','#e8a558','#c96a7a'][i%3];
+    circ(fx,694,5.4);ctx.fill();
+    ctx.fillStyle='#fff3d6';circ(fx,694,2);ctx.fill();}
+  drawHedgehog(170,670,0.62);drawFrog(372,672,0.62);
+  drawSnail(574,674,0.62);drawBee(742,668,0.78,G.time);
+  drawMouse(920,672,0.64);drawButterfly(1108,668,0.68,'#d97a8a','#e8a558');
 }
 /* ---------------- map -------------------------------------------------- */
 function drawMap(){
@@ -1240,7 +1296,7 @@ function drawMap(){
   goldRule(64,1216,126);
   bunting(64,130,640,136,20,13,2);
   bunting(640,136,1216,130,20,13,5);
-  const glyphs=['❧','✿','▤','☾','❧','◍','▦','☂','▤','✦','♣','☀'];
+  const glyphs=['❧','✿','▤','☾','♣','◍','▦','☁','▤','✦','♣','☀'];
   for(let wI=0;wI<3;wI++){
     const y=146+wI*158,wing=WINGS[wI];
     parchment(44,y,1192,142);
@@ -1249,9 +1305,11 @@ function drawMap(){
     bg.addColorStop(1,'rgba(255,255,255,0)');
     rr(44,y,1192,142,16);ctx.fillStyle=bg;ctx.fill();
     ctx.fillStyle='rgba(184,147,94,.35)';ctx.fillRect(52,y+112,1176,22);
-    plaque(62,y+22,196,72);
-    txt(wing.name,82,y+48,'bold 25px '+SERIF,CREAM,'left');
-    txt(wing.note,82,y+76,'italic 15.5px '+SERIF,GOLD2,'left');
+    /* v9: shorter wing plaque so the resident below stands whole
+       on the band floor, clear of the plaque */
+    plaque(62,y+16,196,62);
+    txt(wing.name,82,y+40,'bold 25px '+SERIF,CREAM,'left');
+    txt(wing.note,82,y+64,'italic 15.5px '+SERIF,GOLD2,'left');
     /* stepping-stone path */
     ctx.fillStyle='rgba(160,140,100,.5)';
     for(let i=0;i<44;i++){ell(286+i*21,y+56+Math.sin(i*0.7)*7,7.4,4.6);ctx.fill();}
@@ -1269,8 +1327,20 @@ function drawMap(){
         ctx.strokeStyle='rgba(154,122,46,.65)';ctx.lineWidth=2;ctx.beginPath();
         ctx.moveTo(cx+Math.cos(a)*39,cy+Math.sin(a)*39);
         ctx.lineTo(cx+Math.cos(a)*33,cy+Math.sin(a)*33);ctx.stroke();}
-      txt(String(i+1),cx,cy-8,'bold 38px '+SERIF,done?CREAM:INK);
-      txt(glyphs[i],cx,cy+24,'19px '+SERIF,done?GOLD2:RUST);
+      /* v9: the node is a landmark, not a plain number — a little
+         glasshouse arch with the scene's own motif inside it */
+      ctx.save();ctx.beginPath();ctx.arc(cx,cy,36,0,TAU);ctx.clip();
+      ctx.fillStyle=done?'rgba(255,243,214,.16)':'rgba(62,107,69,.14)';
+      ctx.fillRect(cx-36,cy-36,72,72);
+      ctx.strokeStyle=done?'rgba(230,200,120,.75)':'rgba(62,107,69,.55)';
+      ctx.lineWidth=2.6;ctx.beginPath();
+      ctx.moveTo(cx-24,cy+34);ctx.lineTo(cx-24,cy-2);
+      ctx.arc(cx,cy-2,24,Math.PI,0);ctx.lineTo(cx+24,cy+34);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(cx,cy-26);ctx.lineTo(cx,cy+34);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(cx-24,cy+12);ctx.lineTo(cx+24,cy+12);ctx.stroke();
+      ctx.restore();
+      txt(glyphs[i],cx,cy-14,'30px '+SERIF,done?GOLD2:RUST);
+      txt(String(i+1),cx,cy+20,'bold 26px '+SERIF,done?CREAM:INK);
       parchment(cx-96,cy+50,192,44);
       txt(SCENES[i][0],cx,cy+66,'bold 18.5px '+SERIF,INK);
       const st=G.stars[i]?(' · '+'★★★'.slice(0,G.stars[i])):'';
@@ -1278,11 +1348,19 @@ function drawMap(){
     }
     /* v6: a festoon row in the measured gap under each wing band */
     festoonRow(84,1196,y+154,25,wI);
-    if(wI===0){drawLantern(96,y+122);drawHedgehog(186,y+124,0.62);}
-    if(wI===1){drawFrog(108,y+122,0.68);drawDragonfly(992,y+40,0.8);drawBee(1200,y+34,0.85,G.time);}
-    if(wI===2){drawSnail(116,y+126,0.62);vine(1218,y+4,120,-1);}
+    /* v9: residents whole inside the band on its floor line, and a
+       moth where the dragonfly read as an umbrella */
+    if(wI===0){drawHedgehog(150,y+116,0.62);}
+    if(wI===1){drawFrog(130,y+114,0.68);drawButterfly(972,y+44,0.85,'#8a5a7a','#e6c878');drawBee(1046,y+32,0.8,G.time);}
+    if(wI===2){drawSnail(140,y+118,0.62);vine(1218,y+4,120,-1);}
   }
   button(44,632,190,54,'← Title',()=>{G.screen='title';});
+  /* v9: the bottom band carries progress, not empty paper */
+  const doneN=Object.keys(G.stars).filter(k=>G.stars[k]>0).length,
+    starN=Object.values(G.stars).reduce((a,s)=>a+s,0);
+  plaque(262,632,756,54);
+  txt(doneN+' of 12 scenes complete · '+starN+' of 36 stars · '+
+    G.caught.size+' of 7 ways caught',640,660,'bold 19px '+SANS,CREAM);
   for(let i=0;i<6;i++)bigLeaf(1010+i*44,724,150,24,-0.6-i*0.16,'rgba(44,82,54,.85)');
 }
 /* ---------------- field guide ----------------------------------------- */
@@ -1296,22 +1374,34 @@ function guideIcon(type,x,y){
     circ(56,0,30);ctx.stroke();ctx.setLineDash([]);
     txt('gone',56,1,'italic 17px '+SERIF,'rgba(31,61,43,.55)');}
   else if(type==='extra'){
-    ctx.fillStyle=DEEP;circ(-54,0,34);ctx.fill();star4(-62,-6,10,'#ffe9b0');
-    txt('→',0,2,'bold 24px '+SERIF,RUST);
-    ctx.fillStyle=DEEP;circ(56,0,34);ctx.fill();
-    star4(44,-8,10,'#ffe9b0');star4(68,12,14,'#fff3d6');}
+    /* v9: a whole night sky in each disc, not two dark circles */
+    [[-54,false],[56,true]].forEach(([cx,more])=>{
+      ctx.save();ctx.beginPath();ctx.arc(cx,0,36,0,TAU);ctx.clip();
+      ctx.fillStyle=DEEP;ctx.fillRect(cx-36,-36,72,72);
+      star4(cx-14,-12,9,'#ffe9b0');star4(cx+16,14,7,'#ffe9b0');
+      ctx.fillStyle='#fff3d6';circ(cx+12,-18,2.6);ctx.fill();
+      circ(cx-20,16,2.2);ctx.fill();
+      ctx.fillStyle='rgba(20,48,31,.8)';ctx.beginPath();
+      ctx.moveTo(cx-36,36);ctx.lineTo(cx-36,20);
+      ctx.quadraticCurveTo(cx,6,cx+36,20);ctx.lineTo(cx+36,36);ctx.fill();
+      if(more)star4(cx+2,-2,15,'#fff3d6');
+      ctx.restore();
+      ctx.strokeStyle=GOLD;ctx.lineWidth=2;circ(cx,0,36);ctx.stroke();});
+    txt('→',0,2,'bold 24px '+SERIF,RUST);}
   else if(type==='shape'){
-    ctx.fillStyle=DEEP;circ(-54,0,34);ctx.fill();
-    ctx.fillStyle='#f6df9e';circ(-54,0,24);ctx.fill();
-    ctx.fillStyle=DEEP;circ(-41,-8,21);ctx.fill();
-    txt('→',0,2,'bold 24px '+SERIF,RUST);
-    ctx.fillStyle=DEEP;circ(56,0,34);ctx.fill();
-    ctx.fillStyle='#f6df9e';circ(56,0,24);ctx.fill();
-    ctx.fillStyle='rgba(190,160,100,.6)';
-    circ(48,-6,5);ctx.fill();circ(64,8,6);ctx.fill();}
+    [[-54,false],[56,true]].forEach(([cx,full])=>{
+      ctx.fillStyle=DEEP;circ(cx,0,36);ctx.fill();
+      ctx.strokeStyle=GOLD;ctx.lineWidth=2;circ(cx,0,36);ctx.stroke();
+      star4(cx-24,18,7,'#ffe9b0');star4(cx+24,-20,6,'#ffe9b0');
+      glow(cx,0,44,'rgba(255,233,176,.4)');
+      ctx.fillStyle='#f6df9e';circ(cx,0,24);ctx.fill();
+      if(full){ctx.fillStyle='rgba(190,160,100,.6)';
+        circ(cx-8,-6,5);ctx.fill();circ(cx+8,8,6);ctx.fill();}
+      else{ctx.fillStyle=DEEP;circ(cx+13,-8,21);ctx.fill();}});
+    txt('→',0,2,'bold 24px '+SERIF,RUST);}
   else if(type==='direction'){
-    drawCat(-56,8,0.5,false,G.time);txt('→',2,2,'bold 24px '+SERIF,RUST);
-    drawCat(58,8,0.5,true,G.time);}
+    drawCat(-54,8,0.44,false,G.time);txt('→',2,2,'bold 24px '+SERIF,RUST);
+    drawCat(56,8,0.44,true,G.time);}
   else if(type==='pattern'){
     ctx.fillStyle='#b8563a';ell(-54,0,42,19);ctx.fill();
     ctx.strokeStyle=GOLD2;ctx.lineWidth=3;ell(-54,0,33,13);ctx.stroke();
@@ -1347,14 +1437,21 @@ function drawGuide(){
     ctx.fillStyle=['#eef2e2','#f7ecd8','#e8f0e8','#f2ead8'][i%4];ctx.fill();
     ctx.strokeStyle='rgba(201,162,75,.6)';ctx.lineWidth=1.8;
     rr(x+16,y+16,254,104,12);ctx.stroke();
-    guideIcon(type,x+143,y+68);
+    ctx.save();ctx.translate(x+143,y+68);ctx.scale(1.16,1.16);
+    ctx.translate(-(x+143),-(y+68));guideIcon(type,x+143,y+68);ctx.restore();
     txt(name,x+143,y+146,'bold 23px '+SERIF,INK);
     txt(quote,x+143,y+172,'italic 17px '+SERIF,'#6b7a5e');
     medallion(x+34,y+196,17,String(i+1),null);
+    /* v9: collection progress — caught stamps, the rest still to hunt */
     if(G.caught.has(type)){
       ctx.save();ctx.translate(x+222,y+198);ctx.rotate(-0.09);
       rr(-52,-16,104,32,16);ctx.strokeStyle='#1d9e4b';ctx.lineWidth=3;ctx.stroke();
       txt('CAUGHT ✓',0,1,'bold 16px '+SANS,'#1d9e4b');ctx.restore();}
+    else{
+      ctx.save();ctx.translate(x+222,y+198);ctx.rotate(-0.09);
+      rr(-58,-16,116,32,16);ctx.strokeStyle='rgba(138,106,72,.8)';
+      ctx.lineWidth=2.4;ctx.setLineDash([6,5]);ctx.stroke();ctx.setLineDash([]);
+      txt('STILL HIDING',0,1,'bold 14px '+SANS,'#8a6a48');ctx.restore();}
     if(i===1)drawSnail(x+252,y+8,0.62);
     if(i===3)drawBee(x+258,y+16,0.8,G.time);
     if(i===5)drawButterfly(x+254,y+10,0.62,'#c9b8d9','#e8a0ae');
@@ -1370,6 +1467,11 @@ function drawGuide(){
   txt('12 scenes · 3 wings · 1 cat',x+143,y+182,'italic 18px '+SERIF,GOLD2);
   for(let i=0;i<5;i++)bigLeaf(-10+i*40,724,150,24,-0.55-i*0.17,'rgba(44,82,54,.85)');
   button(44,632,190,54,'← Title',()=>{G.screen='title';});
+  plaque(262,632,756,54);
+  txt(G.caught.size+' of 7 ways caught'+
+    (G.caught.size>=7?' · the whole field guide is yours'
+      :' · '+(7-G.caught.size)+' still hiding in the leaves'),
+    640,660,'bold 19px '+SANS,CREAM);
 }
 /* ---------------- clear ----------------------------------------------- */
 /* v7: the clear screen rebuilt as a full-bleed celebration — the whole
@@ -1547,10 +1649,12 @@ function drawClear(){
   ctx.fillStyle='rgba(16,41,26,.5)';ell(640,516,196,24);ctx.fill();
   drawOwl(428,458,1.18);drawKitten(852,458,1.18);
   drawHedgehog(340,502,1.0);drawFrog(940,502,1.0);
-  /* v8: celebration pose — tail up, leaf crown, paw raised in spirit */
-  drawCat(640,446,1.22,true,G.time);
+  /* v9: celebration pose for real — awake, eyes open, paw raised,
+     leaf crown; the whole cat sits lower so crown and ears clear
+     the star pill above (pill bottom 346, ears top ~355) */
+  drawCat(640,462,1.22,true,G.time,null,true);
   for(let i=0;i<7;i++){const a=Math.PI*(0.15+i*0.117);
-    leafShape(640+Math.cos(a)*54,368+Math.sin(a)*-12,30,11,a+2.6,i%2?LEAF2:SAGE);}
+    leafShape(640+Math.cos(a)*54,386+Math.sin(a)*-12,30,11,a+2.6,i%2?LEAF2:SAGE);}
   for(let i=0;i<7;i++){const a=Math.PI*(0.14+i*0.12);
     leafShape(640+Math.cos(a)*158,472+Math.sin(a)*52,38,13,a+0.7,LEAF2);
     leafShape(640-Math.cos(a)*158,472+Math.sin(a)*52,38,13,Math.PI-a-0.7,LEAF);}
@@ -1577,8 +1681,10 @@ function drawClear(){
   txt('Found: '+named,640,618,'italic 19px '+SERIF,'#6b7a5e');
   /* floor lanterns; snail + mouse on the floor beside the plaque,
      clear of the buttons, with contact shadows from their draw fns */
-  drawLantern(116,632);drawLantern(1164,632);
-  drawSnail(158,600,0.85);drawMouse(1122,600,0.85);
+  drawLantern(84,648);drawLantern(1196,648);
+  /* v9: snail and mouse whole beside the plaque, clear of frame,
+     lanterns and buttons */
+  drawSnail(160,590,0.85);drawMouse(1140,590,0.85);
   if(G.scene<11)button(372,656,260,48,'Next: '+SCENES[G.scene+1][0].replace('The ','')+'  →',
     ()=>startScene(G.scene+1));
   else button(372,656,260,48,'The whole glasshouse ✓',()=>{G.screen='map';});
@@ -1841,14 +1947,17 @@ if(shot==='battle'){
   G.streak=3;G.score=600;G.hints=2;G.timer=134;
 }else if(shot==='map'){
   G.screen='map';G.stars={0:3,1:2,2:3,3:2};
+  TYPES.slice(0,5).forEach(([t])=>G.caught.add(t));
 }else if(shot==='codex'||shot==='guide'){
   G.screen='guide';
-  TYPES.forEach(([t])=>G.caught.add(t));
+  /* v9: five caught, two still hiding — a collection mid-hunt */
+  TYPES.slice(0,5).forEach(([t])=>G.caught.add(t));
 }else if(shot==='clear'){
   startScene(3);
   G.diffs.forEach(d=>G.found.add(d.id));
-  G.wrong=1;G.score=2450;
-  G.clearInfo={stars:2,spare:84,wrong:1,score:2450,
+  /* v9: the staged clear is a flawless hunt, three full stars */
+  G.wrong=0;G.score=2450;
+  G.clearInfo={stars:3,spare:84,wrong:0,score:2450,
     labels:G.diffs.map(d=>d.label)};
   G.screen='clear';
 }else if(shot==='title'){G.screen='title';}

@@ -42,10 +42,12 @@ function leafShape(x,y,len,wid,ang,c){ctx.save();ctx.translate(x,y);ctx.rotate(a
   ctx.quadraticCurveTo(len*.45,-wid,len,0);ctx.quadraticCurveTo(len*.45,wid,0,0);ctx.fill();
   ctx.strokeStyle='rgba(20,48,31,.35)';ctx.lineWidth=1.4;ctx.beginPath();
   ctx.moveTo(2,0);ctx.quadraticCurveTo(len*.5,0,len-2,0);ctx.stroke();ctx.restore();}
+/* one soft shadow system: a single gentle contact shadow per object,
+   never stacked under a second floor or corner shade */
 function shadow(x,y,rx){const g=ctx.createRadialGradient(x,y,2,x,y,rx);
-  g.addColorStop(0,'rgba(28,18,10,.48)');g.addColorStop(.62,'rgba(28,18,10,.26)');
+  g.addColorStop(0,'rgba(28,18,10,.30)');g.addColorStop(.62,'rgba(28,18,10,.14)');
   g.addColorStop(1,'rgba(28,18,10,0)');
-  ctx.fillStyle=g;ell(x,y,rx,rx*.24);ctx.fill();}
+  ctx.fillStyle=g;ell(x,y,rx,rx*.20);ctx.fill();}
 function glow(x,y,r,c){const g=ctx.createRadialGradient(x,y,2,x,y,r);
   g.addColorStop(0,c);g.addColorStop(1,'rgba(255,214,130,0)');
   ctx.fillStyle=g;circ(x,y,r);ctx.fill();}
@@ -1551,7 +1553,7 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
   if(outdoor){
     if(isD('book'))bookCols.forEach((c,i)=>{
       const bx=P.book[0]-44+(i%2)*7,by=P.book[1]+12-i*21;
-      shadow(P.book[0],by+22,46);
+      if(i===0)shadow(P.book[0],by+22,46);
       rr(bx,by,88,20,9);ctx.fillStyle=c;ctx.fill();
       ctx.strokeStyle='rgba(60,32,16,.45)';ctx.lineWidth=2.2;
       rr(bx,by,88,20,9);ctx.stroke();
@@ -1705,14 +1707,15 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
   ctx.strokeStyle='rgba(90,64,36,.55)';ctx.lineWidth=2.4;
   ctx.beginPath();ctx.moveTo(0,448);ctx.lineTo(590,448);ctx.stroke();
   glow(L.cat[0],478,180,'rgba(255,220,150,.35)');
-  shadow(L.plant[0],470,78);shadow(L.shelf[0]+92,L.shelf[1]+196,104);
+  /* no generic plant/shelf ground shadow here: each object draws its
+     own single contact shadow, a second one reads as shadow-on-shadow */
   const tri=(a,b,c,d,e,f,col)=>{ctx.fillStyle=col;ctx.beginPath();
     ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.lineTo(e,f);ctx.closePath();ctx.fill();};
   if(L.kind==='desert'){
     ctx.strokeStyle='rgba(247,239,219,.8)';ctx.lineWidth=3;ctx.beginPath();
     ctx.moveTo(196,398);ctx.lineTo(128,486);ctx.moveTo(388,398);
     ctx.lineTo(458,486);ctx.stroke();
-    shade(292,492,190,26,.4);
+    shade(292,492,190,22,.16);
     tri(164,488,292,222,292,488,'#d97a4a');
     tri(292,222,452,488,292,488,'#b85a38');
     vol(238,340,66,110,.3);shade(392,430,80,80,.28);
@@ -1795,23 +1798,21 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
     sceneIdx>=8);
   if(has('rug')){ctx.strokeStyle=TEAL;ctx.lineWidth=9;ctx.beginPath();
     ctx.ellipse(P.rug[0],P.rug[1],88,20,0,0.15,Math.PI-0.15);ctx.stroke();}
-  /* volumetric light pass: blencong key light from upper left,
-     deep shade lower right, floor occlusion, warm saturation */
+  /* volumetric light pass: blencong key light from upper left and a
+     whisper of vignette only — no floor occlusion band and no corner
+     shade, so object contact shadows stay single and soft */
   const vg=ctx.createRadialGradient(295,260,230,295,260,480);
-  vg.addColorStop(0,'rgba(24,16,40,0)');vg.addColorStop(1,'rgba(24,16,40,.34)');
+  vg.addColorStop(0,'rgba(24,16,40,0)');vg.addColorStop(1,'rgba(24,16,40,.18)');
   ctx.fillStyle=vg;ctx.fillRect(0,0,590,520);
   const kl=ctx.createLinearGradient(0,0,430,520);
-  kl.addColorStop(0,'rgba(255,228,170,.34)');
-  kl.addColorStop(.45,'rgba(255,228,170,.06)');
-  kl.addColorStop(1,'rgba(30,20,50,.20)');
+  kl.addColorStop(0,'rgba(255,228,170,.30)');
+  kl.addColorStop(.45,'rgba(255,228,170,.05)');
+  kl.addColorStop(1,'rgba(30,20,50,.07)');
   ctx.fillStyle=kl;ctx.fillRect(0,0,590,520);
-  const ao=ctx.createLinearGradient(0,360,0,520);
-  ao.addColorStop(0,'rgba(44,26,12,0)');ao.addColorStop(1,'rgba(44,26,12,.38)');
-  ctx.fillStyle=ao;ctx.fillRect(0,360,590,160);
   ctx.globalCompositeOperation='overlay';
-  ctx.fillStyle='rgba(255,190,120,.20)';ctx.fillRect(0,0,590,520);
+  ctx.fillStyle='rgba(255,190,120,.16)';ctx.fillRect(0,0,590,520);
   ctx.globalCompositeOperation='source-over';
-  vol(140,64,270,96,.22);shade(520,486,240,90,.30);
+  vol(140,64,270,96,.20);
   /* cloth grain so flat fills read as woven kelir, not vector flat */
   const gr2=rng(7000+sceneIdx*97);
   for(let i=0;i<340;i++){
@@ -2089,7 +2090,7 @@ function drawBattle(){
   /* panels */
   const ids=G.diffs.map(d=>d.id);
   ctx.save();ctx.translate(shakeX,0);
-  shade(PANEL_L.x+311,650,330,34,.5);shade(PANEL_R.x+311,650,330,34,.5);
+  shade(PANEL_L.x+311,648,320,20,.20);shade(PANEL_R.x+311,648,320,20,.20);
   drawPanel(PANEL_L.x,PANEL_L.y,i,false,ids,G.time,PSCALE);
   drawPanel(PANEL_R.x,PANEL_R.y,i,true,ids,G.time,PSCALE);
   ribbon(PANEL_L.x+16,PANEL_L.y+12,'KELIR KIRI · ORIGINAL',null);

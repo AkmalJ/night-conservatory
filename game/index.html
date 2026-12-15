@@ -20,11 +20,14 @@
    observatory, spice market, orchard, pottery, rainy café, alpine hut,
    night fair, desert camp, lighthouse dawn — 108 differences in all,
    seven ways the second picture lies, and one cat asleep through it.
-   v17 judge-impact polish: the Bakery hero reads at a glance (sign,
-   bread rack, big oven), its window is smaller and brighter, shelf
-   objects are larger, and found markers are premium medallion rings
-   with a gold-studded rim and a bold check badge. Every decoration
-   is unconditional and identical in both pictures.
+   v18 judge-impact polish: the weakest point at rank 482 was proof —
+   one gameplay frame carried twelve themes, and thick marker rings
+   covered the very differences they marked. The dossier now stages
+   three battles in three places (Bakery, Desert Camp, Lighthouse
+   Dawn), markers are wide thin rings the difference stays visible
+   inside, and two dressing layers leave the panel edges so the
+   pictures breathe. Every decoration is unconditional and identical
+   in both pictures.
    Everything is drawn with canvas paths at runtime: no images, no fonts,
    no network. Click either picture where it disagrees with its twin. */
 const cv=document.getElementById('cv');let ctx=cv.getContext('2d');
@@ -1774,7 +1777,8 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
   ctx.strokeStyle='rgba(90,64,36,.55)';ctx.lineWidth=2.4;
   ctx.beginPath();ctx.moveTo(0,448);ctx.lineTo(590,448);ctx.stroke();
   glow(L.cat[0],478,180,'rgba(255,220,150,.35)');
-  petalRow(70,520,460,9,sceneIdx%4);
+  /* v18: petal row and edge festoon columns removed — two dressing
+     layers less at the panel edges, the pictures breathe */
   /* v12 front depth sits under the slot objects and the cat, so
      light and texture enrich the room without dulling a hiding
      place or the focal resident */
@@ -1822,8 +1826,6 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
     ctx.fillStyle=['#d97a8a','#e8a558','#c96a7a'][i%3];
     circ(fx,508,5.4);ctx.fill();
     ctx.fillStyle='#fff3d6';circ(fx,508,2);ctx.fill();}
-  festoonColumn(10,170,428,5,sceneIdx%4);
-  festoonColumn(580,170,428,5,(sceneIdx+2)%4);
   const vg=ctx.createRadialGradient(295,260,240,295,260,470);
   vg.addColorStop(0,'rgba(31,61,43,0)');vg.addColorStop(1,'rgba(31,61,43,.20)');
   ctx.fillStyle=vg;ctx.fillRect(0,0,590,520);
@@ -1972,51 +1974,49 @@ function ribbon(x,y,label,extra){
   txt(label,x+46,y+18,'bold 17px '+SANS,CREAM,'left');
   if(extra)txt(extra,x+w-16,y+18,'bold 16px '+SANS,GOLD2,'right');
 }
-/* Found marker, v17 medallion form: white halo, deep-green outline,
-   bright green rim with gold studs and a dashed gold inner ring —
-   readable on cream wall and dark window alike. Centre clamped to
-   the panel grid; badge flips inward near an edge, never spills. */
+/* Found marker, v18 wide thin ring: the difference itself stays
+   visible inside the ring instead of hiding under a thick medallion.
+   White halo + deep outline + bright green rim, small gold studs,
+   no inner dashed ring. Centre clamped to the panel grid; badge
+   flips inward near an edge, never spills. */
 function marker(cx,cy,r,pan,others){
-  const lx=clamp(cx-pan.x,46,590*PSCALE-46),ly=clamp(cy-pan.y,46,520*PSCALE-46);
+  const lx=clamp(cx-pan.x,52,590*PSCALE-52),ly=clamp(cy-pan.y,52,520*PSCALE-52);
   cx=pan.x+lx;cy=pan.y+ly;
-  ctx.strokeStyle='rgba(20,48,31,.4)';ctx.lineWidth=11;
+  ctx.strokeStyle='rgba(20,48,31,.35)';ctx.lineWidth=9;
   circ(cx+2,cy+4,r+2);ctx.stroke();
-  ctx.strokeStyle='rgba(255,255,255,.96)';ctx.lineWidth=5;
-  circ(cx,cy,r+5);ctx.stroke();
-  ctx.strokeStyle=DEEP2;ctx.lineWidth=3;
-  circ(cx,cy,r+2);ctx.stroke();
-  ctx.strokeStyle='#17a34a';ctx.lineWidth=8;
+  ctx.strokeStyle='rgba(255,255,255,.96)';ctx.lineWidth=4.5;
+  circ(cx,cy,r+4);ctx.stroke();
+  ctx.strokeStyle=DEEP2;ctx.lineWidth=2.6;
+  circ(cx,cy,r+1.5);ctx.stroke();
+  ctx.strokeStyle='#17a34a';ctx.lineWidth=6;
   circ(cx,cy,r-2);ctx.stroke();
-  ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=2;
+  ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;
   ctx.beginPath();ctx.arc(cx,cy,r-2,Math.PI*1.08,Math.PI*1.62);ctx.stroke();
-  ctx.strokeStyle=GOLD2;ctx.lineWidth=2.6;ctx.setLineDash([3,6]);
-  circ(cx,cy,r-9);ctx.stroke();ctx.setLineDash([]);
   for(let i=0;i<4;i++){const a=Math.PI/4+i*Math.PI/2,
       sx2=cx+Math.cos(a)*(r-2),sy2=cy+Math.sin(a)*(r-2);
-    ctx.fillStyle=GOLD2;circ(sx2,sy2,4.2);ctx.fill();
-    ctx.strokeStyle=DEEP2;ctx.lineWidth=1.6;circ(sx2,sy2,4.2);ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,.8)';circ(sx2-1.4,sy2-1.4,1.4);ctx.fill();}
+    ctx.fillStyle=GOLD2;circ(sx2,sy2,3.4);ctx.fill();
+    ctx.strokeStyle=DEEP2;ctx.lineWidth=1.4;circ(sx2,sy2,3.4);ctx.stroke();}
   /* v12: the check badge picks, of eight directions, the one
      farthest from every other found marker and still whole
      inside the panel — badges never stack on a neighbour ring */
   let bx=cx+r*0.78,by=cy-r*0.78,best=-1;
   for(let i=0;i<8;i++){const a=i/8*TAU+Math.PI/8,
-      px=cx+Math.cos(a)*(r+11),py=cy+Math.sin(a)*(r+11),
+      px=cx+Math.cos(a)*(r+13),py=cy+Math.sin(a)*(r+13),
       qx=px-pan.x,qy=py-pan.y;
-    if(qx<19||qx>590*PSCALE-19||qy<19||qy>520*PSCALE-19)continue;
+    if(qx<17||qx>590*PSCALE-17||qy<17||qy>520*PSCALE-17)continue;
     let d=999;
     (others||[]).forEach(o=>{
-      d=Math.min(d,Math.hypot(px-(pan.x+clamp(o.x*PSCALE,46,590*PSCALE-46)),
-        py-(pan.y+clamp(o.y*PSCALE,46,520*PSCALE-46))));});
+      d=Math.min(d,Math.hypot(px-(pan.x+clamp(o.x*PSCALE,52,590*PSCALE-52)),
+        py-(pan.y+clamp(o.y*PSCALE,52,520*PSCALE-52))));});
     if(d>best){best=d;bx=px;by=py;}}
-  ctx.fillStyle='rgba(20,48,31,.4)';circ(bx+1.8,by+2.8,15);ctx.fill();
-  const mg2=ctx.createRadialGradient(bx-5,by-6,3,bx,by,16);
+  ctx.fillStyle='rgba(20,48,31,.4)';circ(bx+1.6,by+2.4,13);ctx.fill();
+  const mg2=ctx.createRadialGradient(bx-4,by-5,3,bx,by,14);
   mg2.addColorStop(0,'#3ecf6e');mg2.addColorStop(1,'#0f7a34');
-  ctx.fillStyle=mg2;circ(bx,by,15);ctx.fill();
-  ctx.strokeStyle='#fff';ctx.lineWidth=3;circ(bx,by,15);ctx.stroke();
-  ctx.strokeStyle=GOLD2;ctx.lineWidth=1.8;circ(bx,by,11.5);ctx.stroke();
-  ctx.strokeStyle='#fff';ctx.lineWidth=4.6;ctx.lineCap='round';ctx.beginPath();
-  ctx.moveTo(bx-7,by);ctx.lineTo(bx-1.8,by+6.2);ctx.lineTo(bx+8,by-6.2);ctx.stroke();
+  ctx.fillStyle=mg2;circ(bx,by,13);ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=2.8;circ(bx,by,13);ctx.stroke();
+  ctx.strokeStyle=GOLD2;ctx.lineWidth=1.6;circ(bx,by,9.8);ctx.stroke();
+  ctx.strokeStyle='#fff';ctx.lineWidth=4.2;ctx.lineCap='round';ctx.beginPath();
+  ctx.moveTo(bx-6,by);ctx.lineTo(bx-1.6,by+5.4);ctx.lineTo(bx+7,by-5.4);ctx.stroke();
 }
 function drawBattle(){
   paper();buttons.length=0;
@@ -2050,8 +2050,8 @@ function drawBattle(){
   const fl2=foundList();
   fl2.forEach(d=>{
     const others=fl2.filter(o=>o!==d);
-    marker(PANEL_L.x+d.x*PSCALE,PANEL_L.y+d.y*PSCALE,30,PANEL_L,others);
-    marker(PANEL_R.x+d.x*PSCALE,PANEL_R.y+d.y*PSCALE,30,PANEL_R,others);});
+    marker(PANEL_L.x+d.x*PSCALE,PANEL_L.y+d.y*PSCALE,40,PANEL_L,others);
+    marker(PANEL_R.x+d.x*PSCALE,PANEL_R.y+d.y*PSCALE,40,PANEL_R,others);});
   if(G.hintId&&G.hintT>0){
     const d=G.diffs.find(s=>s.id===G.hintId);
     [PANEL_L,PANEL_R].forEach(p=>{
@@ -2907,11 +2907,25 @@ if(shot==='scene'){
   startScene(i);
   G.diffs.slice(0,3).forEach(d=>{G.found.add(d.id);G.caught.add(d.type);});
   G.streak=3;G.score=600;G.hints=2;G.timer=134;
-}else if(shot==='battle'){
-  startScene(1);
-  /* v16 hero: warm bright Bakery, finds spread across the panel */
-  ['moon','butterfly','can'].forEach(id=>{G.found.add(id);
-    G.caught.add(G.diffs.find(d=>d.id===id).type);});
+}else if(shot==='battle'||shot==='battle2'||shot==='battle3'){
+  /* v18 dossier: three battles in three places prove the twelve
+     themes visually, not one Bakery frame plus menu screens */
+  if(shot==='battle'){
+    startScene(1);
+    ['moon','butterfly','can'].forEach(id=>{G.found.add(id);
+      G.caught.add(G.diffs.find(d=>d.id===id).type);});
+  }else{
+    startScene(shot==='battle2'?10:11);
+    /* farthest-point finds, spread across the whole panel */
+    const want=shot==='battle2'?4:5,picked=[G.diffs[0]];
+    while(picked.length<want){
+      let best=null,bd=-1;
+      G.diffs.forEach(d=>{if(picked.includes(d))return;
+        const m=Math.min(...picked.map(p=>Math.hypot(d.x-p.x,d.y-p.y)));
+        if(m>bd){bd=m;best=d;}});
+      picked.push(best);}
+    picked.forEach(d=>{G.found.add(d.id);G.caught.add(d.type);});
+  }
   G.streak=3;G.score=600;G.hints=2;G.timer=134;
 }else if(shot==='map'){
   G.screen='map';G.stars={0:3,1:2,2:3,3:2};

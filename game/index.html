@@ -224,15 +224,7 @@ const TYPES=[
  ['direction','Direction flip','“the cat raised her tail”'],
  ['pattern','Pattern change','“the rug gained a stripe”'],
  ['shift','Time / position shift','“the clock jumped an hour”']];
-/* v11: twelve genuinely different THEMES, not one glasshouse twelve
-   times. Harbour, bakery, bookshop, observatory, spice market, orchard,
-   pottery, rainy café, alpine hut, night fair, desert camp, lighthouse
-   dawn — each with its own set pieces, wall pattern, floor, window view
-   and big plant. The cat, the festoon dressing and the plaque HUD are
-   the thread that keeps it one game. Every scene also moves the window,
-   the shelf unit, the cat and every difference object (v10 layouts).
-   arch=[x,y,w,h,shape] shelf=[x,y] plant=[x,y] cat=[x,y]; the slot
-   objects hang off those anchors, so markers and clicks follow. */
+/* v15: twelve themed places; slot objects hang off layout anchors */
 const LAYOUTS=[
  {kind:'harbour',wall:'#e9f0e6',night:'#17384a',accent:'#2e6f6a',floor:'#9aa48e',
   view:'sea',pat:'stripe',floorKind:'stone',plantKind:'palm',
@@ -796,14 +788,7 @@ function archPath(ax,ay,aw,ah,shape){
     ctx.arc(ax+aw/2,ay+aw/2,aw/2,Math.PI,0);ctx.lineTo(ax+aw,ay+ah);}
   ctx.closePath();
 }
-/* v12 depth pass. Two unconditional layers, identical in both
-   pictures (seeded by scene only, never by variant), so they can
-   never read as a difference: a back layer of room architecture
-   (crown, wainscot, wall panels, corner shade) behind the set
-   pieces, and a front layer that textures each theme's own set
-   pieces, pools the window light on the floor and grains the
-   whole panel. Added props keep a measured clear distance from
-   every slot centre, so nothing new ever crowds a hiding place. */
+/* depth layers: unconditional, identical in both pictures */
 function slotClear(sceneIdx,x,y,r){
   return sceneSlots(sceneIdx).every(s=>Math.hypot(x-s.x,y-s.y)>r+44);}
 function drawDepthBack(L,sceneIdx){
@@ -1525,7 +1510,7 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
   const [ax,ay,aw,ah,shape]=L.arch;
   ctx.save();archPath(ax,ay,aw,ah,shape);
   const ng=ctx.createLinearGradient(0,ay,0,ay+ah);
-  ng.addColorStop(0,L.night);ng.addColorStop(.55,'#35684c');ng.addColorStop(1,'#568a5c');
+  ng.addColorStop(0,L.night);ng.addColorStop(.45,'#3f7a58');ng.addColorStop(1,'#6fa06a');
   if(L.kind==='lighthouse'){ng.addColorStop(0,'#7a5a6e');ng.addColorStop(.6,'#d98a6a');
     ng.addColorStop(1,'#f2c078');}
   ctx.fillStyle=ng;ctx.fill();ctx.clip();
@@ -1536,9 +1521,9 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
   if(has('star'))star4(P.star[0],P.star[1],17,'#fff3d6');
   else star4(P.star[0],P.star[1],7,'rgba(255,233,176,.55)');
   glow(P.moon[0],P.moon[1],128,'rgba(255,233,176,.5)');
-  [['rgba(140,230,190,.20)',.3],['rgba(240,170,200,.16)',.42],
-   ['rgba(255,220,150,.15)',.54]].forEach(([c,u])=>{
-    ctx.strokeStyle=c;ctx.lineWidth=17;ctx.lineCap='round';ctx.beginPath();
+  [['rgba(140,230,190,.34)',.3],['rgba(240,170,200,.28)',.42],
+   ['rgba(255,220,150,.26)',.54]].forEach(([c,u])=>{
+    ctx.strokeStyle=c;ctx.lineWidth=24;ctx.lineCap='round';ctx.beginPath();
     ctx.moveTo(ax-10,ay+ah*u);
     ctx.quadraticCurveTo(ax+aw*.5,ay+ah*(u-.17),ax+aw+10,ay+ah*(u-.05));
     ctx.stroke();});
@@ -1679,7 +1664,7 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
     ctx.fillStyle=CREAM;ctx.fillRect(bx+4,by+10,14,17);
     ctx.strokeStyle=GOLD;ctx.lineWidth=2;ctx.beginPath();
     ctx.moveTo(bx+2,by+47);ctx.lineTo(bx+20,by+47);ctx.stroke();});
-  drawClock(P.clock[0],P.clock[1],28,has('clock')?4:3);
+  drawClock(P.clock[0],P.clock[1],32,has('clock')?4:3);
   /* v11 big plant per theme; one leaf is always the missing-leaf slot */
   const [plx,ply]=L.plant;
   if(L.plantKind==='palm'){
@@ -1780,14 +1765,14 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
   ctx.strokeStyle='rgba(90,64,36,.55)';ctx.lineWidth=2.4;
   ctx.beginPath();ctx.moveTo(0,448);ctx.lineTo(590,448);ctx.stroke();
   glow(L.cat[0],478,180,'rgba(255,220,150,.35)');
-  petalRow(44,546,460,14,sceneIdx%4);
+  petalRow(70,520,460,9,sceneIdx%4);
   /* v12 front depth sits under the slot objects and the cat, so
      light and texture enrich the room without dulling a hiding
      place or the focal resident */
   drawDepthFront(L,sceneIdx);
   /* slot objects on the floor / sill */
-  if(!has('butterfly'))drawButterfly(P.butterfly[0],P.butterfly[1],0.92,'#e8a558','#d97a8a');
-  if(!has('bird'))drawBird(P.bird[0],P.bird[1],0.92,'#7a9ab8');
+  if(!has('butterfly'))drawButterfly(P.butterfly[0],P.butterfly[1],1.08,'#e8a558','#d97a8a');
+  if(!has('bird'))drawBird(P.bird[0],P.bird[1],1.05,'#7a9ab8');
   if(has('flower')){for(let i=0;i<6;i++){const a=i/6*TAU;
       ctx.fillStyle='#d97a8a';ell(P.flower[0]+Math.cos(a)*13,P.flower[1]+Math.sin(a)*11,11,8,a);ctx.fill();}
     ctx.fillStyle='#e8b83a';circ(P.flower[0],P.flower[1],9);ctx.fill();}
@@ -1798,7 +1783,7 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
   leafShape(P.flower[0],P.flower[1]+34,24,9,0.4,LEAF2);
   rr(P.vase[0]-14,P.vase[1]-12,28,28,6);ctx.fillStyle=has('vase')?PLUM:TEAL;ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(P.vase[0]-10,P.vase[1]-12,7,28);
-  drawCan(P.can[0],P.can[1],0.74,has('can')?RUST:'#3a6a8a');
+  drawCan(P.can[0],P.can[1],0.9,has('can')?RUST:'#3a6a8a');
   if(has('mushroom')){
     ctx.fillStyle='#f3ead2';rr(P.mushroom[0]-8,P.mushroom[1]-2,16,24,6);ctx.fill();
     ctx.fillStyle='#c94a3a';ctx.beginPath();
@@ -1828,8 +1813,8 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
     ctx.fillStyle=['#d97a8a','#e8a558','#c96a7a'][i%3];
     circ(fx,508,5.4);ctx.fill();
     ctx.fillStyle='#fff3d6';circ(fx,508,2);ctx.fill();}
-  festoonColumn(10,150,448,8,sceneIdx%4);
-  festoonColumn(580,150,448,8,(sceneIdx+2)%4);
+  festoonColumn(10,170,428,5,sceneIdx%4);
+  festoonColumn(580,170,428,5,(sceneIdx+2)%4);
   const vg=ctx.createRadialGradient(295,260,240,295,260,470);
   vg.addColorStop(0,'rgba(31,61,43,0)');vg.addColorStop(1,'rgba(31,61,43,.20)');
   ctx.fillStyle=vg;ctx.fillRect(0,0,590,520);
@@ -2016,27 +2001,23 @@ function marker(cx,cy,r,pan,others){
 function drawBattle(){
   paper();buttons.length=0;
   const i=G.scene,wing=WINGS[(i/4)|0],shakeX=G.shake>0?Math.sin(G.time*70)*5*G.shake:0;
-  plaque(24,12,462,72);
+  /* v15: side plaques trimmed, counter is the header focal */
+  plaque(24,12,400,72);
   ctx.fillStyle=LAYOUTS[i].accent;rr(38,24,7,48,3.5);ctx.fill();
-  txt(SCENES[i][0],58,39,'bold 34px '+SERIF,CREAM,'left');
-  txt((wing.name+' · scene '+(i+1)+' of 12').toUpperCase(),60,66,'bold 15px '+SANS,GOLD2,'left');
-  plaque(794,12,462,72);
-  txt('108 DIFFERENCES IN ALL',1025,28,'bold 17px '+SANS,GOLD2);
+  txt(SCENES[i][0],58,39,'bold 31px '+SERIF,CREAM,'left');
+  txt((wing.name+' · scene '+(i+1)+' of 12').toUpperCase(),60,66,'bold 14px '+SANS,GOLD2,'left');
+  plaque(856,12,400,72);
+  txt('108 DIFFERENCES IN ALL',1056,28,'bold 17px '+SANS,GOLD2);
   ctx.strokeStyle='rgba(230,200,120,.55)';ctx.lineWidth=1.6;ctx.beginPath();
-  ctx.moveTo(818,40);ctx.lineTo(1232,40);ctx.stroke();
-  /* v8: three big stats only — streak moves beside the counter,
-     small text is the first thing lost at feed size */
-  const stats=[['✓',G.found.size+'/'+G.diffs.length,'FOUND'],
-    ['✦','x'+G.hints,'HINTS'],['★','x'+G.streak,'STREAK'],
+  ctx.moveTo(880,40);ctx.lineTo(1232,40);ctx.stroke();
+  const stats=[['✦','x'+G.hints,'HINTS'],['★','x'+G.streak,'STREAK'],
     ['◷',fmtTime(G.timer),'LEFT']];
   stats.forEach(([ic,v,lab],k)=>{
-    const cx=852+k*116;
+    const cx=922+k*134;
     if(k){ctx.strokeStyle='rgba(230,200,120,.4)';ctx.beginPath();
-      ctx.moveTo(cx-58,46);ctx.lineTo(cx-58,74);ctx.stroke();}
-    txt(ic+' '+v,cx,56,'bold 24px '+SANS,CREAM);
-    txt(lab,cx,73,'bold 12px '+SANS,'rgba(247,239,219,.8)');});
-  /* counter medallion: the number is the biggest thing in the header */
-  medallion(640,54,52,String(left()),'LEFT');
+      ctx.moveTo(cx-67,46);ctx.lineTo(cx-67,74);ctx.stroke();}
+    txt(ic+' '+v,cx,57,'bold 27px '+SANS,CREAM);
+    txt(lab,cx,74,'bold 12px '+SANS,'rgba(247,239,219,.8)');});
   /* panels */
   const ids=G.diffs.map(d=>d.id);
   ctx.save();ctx.translate(shakeX,0);
@@ -2044,6 +2025,7 @@ function drawBattle(){
   drawPanel(PANEL_R.x,PANEL_R.y,i,true,ids,G.time);
   ribbon(PANEL_L.x+16,PANEL_L.y+12,'ORIGINAL',null);
   ribbon(PANEL_R.x+16,PANEL_R.y+12,'SECOND PICTURE',G.diffs.length+' LIES');
+  medallion(640,56,58,String(left()),'LEFT');
   /* found markers on both panels, whole inside the frame */
   const fl2=foundList();
   fl2.forEach(d=>{
@@ -2081,7 +2063,6 @@ function drawBattle(){
       ctx.moveTo(cx-6,666);ctx.lineTo(cx-1.4,671);ctx.lineTo(cx+7,660);ctx.stroke();}
     else{ctx.strokeStyle='rgba(247,239,219,.75)';ctx.lineWidth=2.6;
       circ(cx,666,12);ctx.stroke();}}
-  txt(G.found.size+' FOUND',58,692,'bold 13px '+SANS,GOLD2,'left');
   const fl=foundList().map(d=>d.label);
   /* v8: last two finds by name, the rest counted — one short line
      that survives 640px instead of a shrinking paragraph */
@@ -2253,7 +2234,7 @@ function drawTitle(){
    pot, cup, pine, ferris wheel, cactus, lighthouse */
 function mapMotif(i,cx,cy,done){
   const c1=done?GOLD2:RUST,c2=done?CREAM:INK;
-  ctx.save();ctx.translate(cx,cy-13);
+  ctx.save();ctx.translate(cx,cy-16);ctx.scale(1.28,1.28);
   ctx.lineWidth=2.6;ctx.lineCap='round';
   if(i===0){ctx.fillStyle=c1;ctx.beginPath();ctx.moveTo(-17,8);
       ctx.lineTo(17,8);ctx.lineTo(11,16);ctx.lineTo(-11,16);ctx.closePath();ctx.fill();
@@ -2333,7 +2314,7 @@ function drawMap(){
     const y=146+wI*158,wing=WINGS[wI];
     parchment(44,y,1192,142);
     const bg=ctx.createLinearGradient(0,y,0,y+142);
-    bg.addColorStop(0,['rgba(46,111,106,.34)','rgba(208,138,46,.30)','rgba(90,70,140,.30)'][wI]);
+    bg.addColorStop(0,['rgba(46,111,106,.52)','rgba(208,138,46,.48)','rgba(90,70,140,.48)'][wI]);
     bg.addColorStop(1,'rgba(255,255,255,0)');
     rr(44,y,1192,142,16);ctx.fillStyle=bg;ctx.fill();
     ctx.save();rr(44,y,1192,142,16);ctx.clip();
@@ -2365,21 +2346,21 @@ function drawMap(){
         circ(286+i*21,y+72+Math.sin(i*0.7)*7,4.2);ctx.fill();
         ctx.fillStyle='rgba(160,140,100,.5)';}}
     for(let k=0;k<4;k++){
-      const i=wI*4+k,cx=372+k*248,cy=y+56,done=G.stars[i]>0;
+      const i=wI*4+k,cx=372+k*248,cy=y+54,done=G.stars[i]>0;
       buttons.push({x:cx-96,y:cy-46,w:192,h:128,action:()=>startScene(i)});
-      glow(cx,cy,64,'rgba(255,220,150,.4)');
-      if(done){const ng=ctx.createRadialGradient(cx-12,cy-14,6,cx,cy,48);
+      glow(cx,cy,72,'rgba(255,220,150,.4)');
+      if(done){const ng=ctx.createRadialGradient(cx-12,cy-14,6,cx,cy,54);
         ng.addColorStop(0,'#2e6b45');ng.addColorStop(1,DEEP2);
-        ctx.fillStyle=ng;circ(cx,cy,47);ctx.fill();}
-      else{const ng=ctx.createRadialGradient(cx-12,cy-14,6,cx,cy,48);
+        ctx.fillStyle=ng;circ(cx,cy,52);ctx.fill();}
+      else{const ng=ctx.createRadialGradient(cx-12,cy-14,6,cx,cy,54);
         ng.addColorStop(0,'#fff8e6');ng.addColorStop(1,'#eedcae');
-        ctx.fillStyle=ng;circ(cx,cy,47);ctx.fill();}
-      ctx.strokeStyle=GOLD;ctx.lineWidth=3.6;circ(cx,cy,47);ctx.stroke();
+        ctx.fillStyle=ng;circ(cx,cy,52);ctx.fill();}
+      ctx.strokeStyle=GOLD;ctx.lineWidth=3.6;circ(cx,cy,52);ctx.stroke();
       for(let tI=0;tI<24;tI++){const a=tI/24*TAU;
         ctx.strokeStyle='rgba(154,122,46,.65)';ctx.lineWidth=2;ctx.beginPath();
-        ctx.moveTo(cx+Math.cos(a)*43,cy+Math.sin(a)*43);
-        ctx.lineTo(cx+Math.cos(a)*37,cy+Math.sin(a)*37);ctx.stroke();}
-          ctx.save();ctx.beginPath();ctx.arc(cx,cy,40,0,TAU);ctx.clip();
+        ctx.moveTo(cx+Math.cos(a)*48,cy+Math.sin(a)*48);
+        ctx.lineTo(cx+Math.cos(a)*42,cy+Math.sin(a)*42);ctx.stroke();}
+          ctx.save();ctx.beginPath();ctx.arc(cx,cy,45,0,TAU);ctx.clip();
       ctx.fillStyle=done?'rgba(255,243,214,.16)':'rgba(62,107,69,.14)';
       ctx.fillRect(cx-40,cy-40,80,80);
       ctx.strokeStyle=done?'rgba(230,200,120,.75)':'rgba(62,107,69,.55)';
@@ -2390,14 +2371,12 @@ function drawMap(){
       ctx.beginPath();ctx.moveTo(cx-24,cy+12);ctx.lineTo(cx+24,cy+12);ctx.stroke();
       ctx.restore();
       mapMotif(i,cx,cy,done);
-      txt(String(i+1),cx,cy+20,'bold 26px '+SERIF,done?CREAM:INK);
-      parchment(cx-96,cy+50,192,44);
-      txt(SCENES[i][0],cx,cy+67,'bold 20px '+SERIF,INK);
+      txt(String(i+1),cx,cy+24,'bold 28px '+SERIF,done?CREAM:INK);
+      parchment(cx-96,cy+54,192,44);
+      txt(SCENES[i][0],cx,cy+71,'bold 20px '+SERIF,INK);
       const st=G.stars[i]?(' · '+'★★★'.slice(0,G.stars[i])):'';
-      txt(SCENES[i][1]+' DIFFERENCES'+st,cx,cy+87,'bold 13.5px '+SANS,'#8a6a48');
+      txt(SCENES[i][1]+' DIFFERENCES'+st,cx,cy+91,'bold 13.5px '+SANS,'#8a6a48');
     }
-    /* v6: a festoon row in the measured gap under each wing band */
-    festoonRow(84,1196,y+154,25,wI);
     /* v9: residents whole inside the band on its floor line, and a
        moth where the dragonfly read as an umbrella */
     if(wI===0){drawHedgehog(150,y+116,0.62);}
@@ -2411,7 +2390,13 @@ function drawMap(){
   plaque(262,632,756,54);
   txt(doneN+' of 12 scenes complete · '+starN+' of 36 stars · '+
     G.caught.size+' of 7 ways caught',640,660,'bold 19px '+SANS,CREAM);
-  for(let i=0;i<6;i++)bigLeaf(1010+i*44,724,150,24,-0.6-i*0.16,'rgba(44,82,54,.85)');
+  ctx.fillStyle=DEEP2;circ(1052,648,11);ctx.fill();
+  ctx.strokeStyle=GOLD;ctx.lineWidth=2;circ(1052,648,11);ctx.stroke();
+  txt('complete',1070,649,'bold 14px '+SANS,INK,'left');
+  ctx.fillStyle='#f3e5bc';circ(1052,676,11);ctx.fill();
+  ctx.strokeStyle=GOLD;circ(1052,676,11);ctx.stroke();
+  txt('to visit',1070,677,'bold 14px '+SANS,INK,'left');
+  for(let i=0;i<3;i++)bigLeaf(1150+i*44,724,150,24,-0.6-i*0.16,'rgba(44,82,54,.85)');
 }
 /* ---------------- field guide ----------------------------------------- */
 function guideIcon(type,x,y){
@@ -2472,15 +2457,8 @@ function drawGuide(){
   ctx.beginPath();ctx.moveTo(1018,108);ctx.quadraticCurveTo(1076,96,1134,108);
   ctx.stroke();
   leafShape(1032,102,26,10,2.7,LEAF2);leafShape(1104,100,26,10,0.4,LEAF);
-  drawOwl(1076,66,0.95);
-  /* seed packets */
-  parchment(1128,24,104,92);
-  const cols=[RUST,TEAL,'#d08a2e','#8a5a7a',LEAF2,'#b8563a'];
-  for(let rI=0;rI<2;rI++)for(let i=0;i<3;i++){
-    const bx=1140+i*30,by=34+rI*42;
-    rr(bx,by,25,36,3);ctx.fillStyle=cols[i+rI*3];ctx.fill();
-    ctx.fillStyle=CREAM;ctx.fillRect(bx+4,by+6,17,15);
-    circ(bx+12.5,by+13.5,4.6);ctx.fillStyle=LEAF;ctx.fill();}
+  drawOwl(1076,66,1.05);
+  drawButterfly(1170,58,0.8,'#d97a8a','#e8a558');
   goldRule(64,1216,126);
   bunting(64,130,640,136,20,13,3);
   bunting(640,136,1216,130,20,13,6);
@@ -2501,7 +2479,7 @@ function drawGuide(){
     rr(x+16,y+16,254,104,12);ctx.stroke();
     [[x+16,y+16],[x+270,y+16],[x+16,y+120],[x+270,y+120]]
       .forEach(([cx,cy])=>star4(cx,cy,6,GOLD));
-    ctx.save();ctx.translate(x+143,y+68);ctx.scale(1.16,1.16);
+    ctx.save();ctx.translate(x+143,y+68);ctx.scale(1.32,1.32);
     ctx.translate(-(x+143),-(y+68));guideIcon(type,x+143,y+68);ctx.restore();
     txt(name,x+143,y+146,'bold 23px '+SERIF,INK);
     txt(quote,x+143,y+172,'italic 17px '+SERIF,'#6b7a5e');
@@ -2540,13 +2518,7 @@ function drawGuide(){
     640,660,'bold 19px '+SANS,CREAM);
 }
 /* ---------------- clear ----------------------------------------------- */
-/* v7: the clear screen rebuilt as a full-bleed celebration — the whole
-   glass dome at festival night fills the frame (no empty cream sides),
-   shelf towers and residents parade symmetrically around the cat, ordered
-   fireworks/confetti/garlands carry the festivity, and the result sits on
-   one parchment plaque with four stat cells. Zones are measured: dome
-   80..1200, title 150..230, stars 262, parade 330..535, plaque 536..648,
-   buttons 656..704. */
+/* clear: full-bleed festival dome celebration */
 function drawClear(){
   buttons.length=0;
   const info=G.clearInfo||{stars:2,spare:84,wrong:1,score:2450,
@@ -2665,7 +2637,7 @@ function drawClear(){
   festoonColumn(40,150,540,10,0);festoonColumn(1240,150,540,10,2);
   /* ---- shelf towers: jars, books, plants, candles, symmetric ---- */
   const tower=(cx,sd)=>{
-    ctx.fillStyle='rgba(16,41,26,.55)';rr(cx-78,318,156,224,12);ctx.fill();
+    ctx.fillStyle='rgba(34,76,50,.52)';rr(cx-78,318,156,224,12);ctx.fill();
     ctx.strokeStyle='rgba(201,162,75,.7)';ctx.lineWidth=2;
     rr(cx-78,318,156,224,12);ctx.stroke();
     [386,458,530].forEach((sy,row)=>{
@@ -2708,11 +2680,11 @@ function drawClear(){
     txt(on?'★':'☆',sx,284,'34px '+SERIF,on?'#7a5410':'rgba(247,239,219,.6)');
     leafShape(sx-30,300,26,10,2.6,LEAF2);leafShape(sx+30,300,26,10,0.55,LEAF);}
   /* v8: the missing star explains itself */
-  rr(492,316,296,30,15);ctx.fillStyle='rgba(16,41,26,.72)';ctx.fill();
+  rr(492,310,296,30,15);ctx.fillStyle='rgba(16,41,26,.72)';ctx.fill();
   ctx.strokeStyle='rgba(230,200,120,.8)';ctx.lineWidth=1.8;
-  rr(492,316,296,30,15);ctx.stroke();
+  rr(492,310,296,30,15);ctx.stroke();
   txt(info.stars>=3?'A flawless hunt — ★★★ earned'
-    :'No wrong clicks earns ★★★',640,332,'bold 15px '+SANS,GOLD2);
+    :'No wrong clicks earns ★★★',640,326,'bold 15px '+SANS,GOLD2);
   /* ---- resident parade around the cat, symmetric, larger ---- */
   drawButterfly(376,372,0.95,'#d97a8a','#e8a558');
   drawButterfly(904,372,0.95,'#8a5a7a','#d97a8a');
@@ -2795,7 +2767,7 @@ function drawClear(){
   drawLantern(84,648);drawLantern(1196,648);
   /* v9: snail and mouse whole beside the plaque, clear of frame,
      lanterns and buttons */
-  drawSnail(160,590,0.85);drawMouse(1140,590,0.85);
+  drawSnail(150,580,0.8);drawMouse(1130,580,0.8);
   if(G.scene<11)button(372,656,260,48,'Next: '+SCENES[G.scene+1][0].replace('The ','')+'  →',
     ()=>startScene(G.scene+1));
   else button(372,656,260,48,'The whole tour ✓',()=>{G.screen='map';});
@@ -2913,7 +2885,7 @@ if(shot==='scene'){
 }else if(shot==='battle'){
   startScene(3);
   /* v8 hero: extra + shape + colour, markers far apart, none stacked */
-  ['mushroom','moon','can'].forEach(id=>{G.found.add(id);
+  ['book','moon','can'].forEach(id=>{G.found.add(id);
     G.caught.add(G.diffs.find(d=>d.id===id).type);});
   G.streak=3;G.score=600;G.hints=2;G.timer=134;
 }else if(shot==='map'){

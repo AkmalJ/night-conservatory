@@ -35,7 +35,11 @@ sprouts by the rug. Find every lie before the lanterns dim.
   the rest celebrating on the title, map and clear screens.
   The pictures are laid out on a tidy grid: symmetric bunting, shelves
   with even baselines, and breathing room around every silhouette, so
-  the festivity never hides a lie.
+  the festivity never hides a lie. Every room is finished like a real
+  place — crown molding, wainscot, textured set pieces (oven bricks,
+  hull planks, kiln arches, tent seams), window light pooled on the
+  floor and a living window centre: hanging stars, a crossing flock,
+  far lights along the sill.
 
 ## How to play
 

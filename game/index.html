@@ -675,6 +675,24 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
   ctx.beginPath();ctx.moveTo(288,412);ctx.lineTo(414,412);ctx.stroke();
   ctx.fillStyle='rgba(232,217,184,.55)';
   [[318,436],[306,452],[322,466]].forEach(([fx,fy])=>{ell(fx,fy,15,5.4);ctx.fill();});
+  /* v8: the window centre lives — a far lit village on the ridge,
+     a second cottage, and the moon's reflection path below it.
+     All unconditional: identical in both pictures, no false lies. */
+  for(let i=0;i<9;i++){const vx=300+i*15,vy=352+((i*37)%13);
+    glow(vx,vy,9,'rgba(255,214,130,.5)');
+    ctx.fillStyle='#ffd98a';ctx.fillRect(vx-2.4,vy-2.4,4.8,4.8);}
+  ctx.fillStyle='#d9c8a4';ctx.fillRect(356,392,38,28);
+  ctx.fillStyle='#7a4230';ctx.beginPath();ctx.moveTo(351,394);ctx.lineTo(375,376);
+  ctx.lineTo(399,394);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#ffd98a';ctx.fillRect(368,402,11,13);
+  ctx.strokeStyle='#8a6a48';ctx.lineWidth=1.8;ctx.strokeRect(368,402,11,13);
+  ctx.strokeStyle='rgba(255,233,176,.5)';ctx.lineWidth=3;ctx.lineCap='round';
+  [[322,428,44],[330,442,30],[318,456,52]].forEach(([rx,ry,rw])=>{
+    ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx+rw,ry);ctx.stroke();});
+  ctx.strokeStyle='rgba(20,40,30,.8)';ctx.lineWidth=2.6;
+  [[300,262],[336,248],[372,268]].forEach(([bx,by])=>{
+    ctx.beginPath();ctx.moveTo(bx-12,by);ctx.quadraticCurveTo(bx-4,by-8,bx,by);
+    ctx.quadraticCurveTo(bx+4,by-8,bx+12,by);ctx.stroke();});
   for(let i=0;i<5;i++){const fx=ax+20+sr()*(aw-40),fy=300+sr()*110;
     glow(fx,fy,11,'rgba(255,233,150,.55)');
     ctx.fillStyle='#ffe996';circ(fx,fy,2.2);ctx.fill();}
@@ -751,6 +769,34 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
     ctx.fillStyle=tg;rr(-16,-15,118,30,12);ctx.fill();
     ctx.fillStyle='#6e5518';rr(88,-18,18,36,6);ctx.fill();
     ctx.fillStyle='#bfe0e8';ell(106,0,5,13);ctx.fill();ctx.restore();
+  }
+  /* v8: each wing gets its own large composition feature, not just a
+     backdrop swap — fern arch (east), citrus tree (south), olive
+     branch overhead (west). Unconditional, clear of every slot. */
+  if(sceneIdx<4){
+    ctx.strokeStyle='rgba(62,107,69,.85)';ctx.lineWidth=7;ctx.lineCap='round';
+    ctx.beginPath();ctx.arc(96,470,196,Math.PI*1.12,Math.PI*1.62);ctx.stroke();
+    for(let i=0;i<9;i++){const a=Math.PI*(1.16+i*0.055);
+      leafShape(96+Math.cos(a)*196,470+Math.sin(a)*196,44,14,a+2.2,i%2?LEAF2:SAGE);}
+  }else if(sceneIdx<8){
+    ctx.strokeStyle='#6e5238';ctx.lineWidth=11;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(140,470);ctx.quadraticCurveTo(132,392,146,330);ctx.stroke();
+    [[146,318,58],[104,344,42],[188,344,42],[146,282,40]].forEach(([cx,cy,cr])=>{
+      ctx.fillStyle='rgba(62,107,69,.92)';circ(cx,cy,cr);ctx.fill();
+      ctx.fillStyle='rgba(125,155,106,.8)';circ(cx-cr*.3,cy-cr*.3,cr*.55);ctx.fill();});
+    [[118,300],[168,292],[146,338],[102,352],[192,356],[160,318]].forEach(([fx,fy])=>{
+      ctx.fillStyle='#e8a558';circ(fx,fy,9);ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.5)';circ(fx-3,fy-3,3);ctx.fill();
+      leafShape(fx+6,fy-8,16,7,-0.5,LEAF2);});
+  }else{
+    ctx.strokeStyle='#6e5238';ctx.lineWidth=9;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(24,150);ctx.quadraticCurveTo(110,108,196,128);ctx.stroke();
+    ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(96,124);
+    ctx.quadraticCurveTo(128,96,168,92);ctx.stroke();
+    for(let i=0;i<10;i++){const u=i/9,ox=lerp(34,190,u),oy=lerp(146,126,u)-Math.sin(u*Math.PI)*16;
+      leafShape(ox,oy,36,11,i%2?0.7:2.2,i%2?SAGE:LEAF2);
+      if(i%3===1){ctx.fillStyle='#5a6b3a';circ(ox+8,oy+16,7);ctx.fill();
+        ctx.fillStyle='rgba(255,255,255,.45)';circ(ox+5,oy+13,2.4);ctx.fill();}}
   }
   /* Shelf right on a grid: two parallel boards (baselines y176 and y304),
      every item standing on its baseline, even gaps between columns.
@@ -977,11 +1023,13 @@ function marker(cx,cy,r,pan){
   circ(cx,cy,r);ctx.stroke();
   ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2;
   circ(cx,cy,r+5);ctx.stroke();
-  const bx=cx+(lx>500?-r*0.72:r*0.72),by=cy+(ly<84?r*0.72:-r*0.72);
-  ctx.fillStyle='#1d9e4b';circ(bx,by,16);ctx.fill();
-  ctx.strokeStyle='#fff';ctx.lineWidth=2.4;circ(bx,by,16);ctx.stroke();
-  ctx.strokeStyle='#fff';ctx.lineWidth=4.4;ctx.lineCap='round';ctx.beginPath();
-  ctx.moveTo(bx-7.5,by);ctx.lineTo(bx-2,by+6.5);ctx.lineTo(bx+8.5,by-6.5);ctx.stroke();
+  /* v8: badge sits outside the ring so neighbouring markers
+     (book/clock are 71px apart) never stack or cover the object */
+  const bx=cx+(lx>500?-r*1.02:r*1.02),by=cy+(ly<84?r*1.02:-r*1.02);
+  ctx.fillStyle='#1d9e4b';circ(bx,by,13);ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=2.4;circ(bx,by,13);ctx.stroke();
+  ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();
+  ctx.moveTo(bx-6,by);ctx.lineTo(bx-1.6,by+5.4);ctx.lineTo(bx+7,by-5.4);ctx.stroke();
 }
 function drawBattle(){
   paper();buttons.length=0;
@@ -996,17 +1044,18 @@ function drawBattle(){
   txt('12 SCENES · 108 DIFFERENCES',996,28,'bold 17px '+SANS,GOLD2);
   ctx.strokeStyle='rgba(230,200,120,.55)';ctx.lineWidth=1.6;ctx.beginPath();
   ctx.moveTo(760,40);ctx.lineTo(1232,40);ctx.stroke();
+  /* v8: three big stats only — streak moves beside the counter,
+     small text is the first thing lost at feed size */
   const stats=[['✓',G.found.size+'/'+G.diffs.length,'FOUND'],
-    ['✦','x'+G.hints,'HINTS'],['★','x'+G.streak,'STREAK'],
-    ['✦',String(G.score),'SCORE']];
+    ['✦','x'+G.hints,'HINTS'],['✦',String(G.score),'SCORE']];
   stats.forEach(([ic,v,lab],k)=>{
-    const cx=806+k*128;
+    const cx=826+k*170;
     if(k){ctx.strokeStyle='rgba(230,200,120,.4)';ctx.beginPath();
-      ctx.moveTo(cx-64,46);ctx.lineTo(cx-64,74);ctx.stroke();}
-    txt(ic+' '+v,cx,55,'bold 20px '+SANS,CREAM);
-    txt(lab,cx,71,'bold 11px '+SANS,'rgba(247,239,219,.75)');});
-  /* counter medallion */
-  medallion(640,48,38,String(left()),null);
+      ctx.moveTo(cx-85,46);ctx.lineTo(cx-85,74);ctx.stroke();}
+    txt(ic+' '+v,cx,56,'bold 24px '+SANS,CREAM);
+    txt(lab,cx,73,'bold 12px '+SANS,'rgba(247,239,219,.8)');});
+  /* counter medallion: the number is the biggest thing in the header */
+  medallion(640,48,44,String(left()),null);
   /* panels */
   const ids=G.diffs.map(d=>d.id);
   ctx.save();ctx.translate(shakeX,0);
@@ -1016,8 +1065,8 @@ function drawBattle(){
   ribbon(PANEL_R.x+16,PANEL_R.y+12,'SECOND PICTURE',G.diffs.length+' LIES');
   /* found markers on both panels, whole inside the frame */
   foundList().forEach(d=>{
-    marker(PANEL_L.x+d.x,PANEL_L.y+d.y,30,PANEL_L);
-    marker(PANEL_R.x+d.x,PANEL_R.y+d.y,30,PANEL_R);});
+    marker(PANEL_L.x+d.x,PANEL_L.y+d.y,25,PANEL_L);
+    marker(PANEL_R.x+d.x,PANEL_R.y+d.y,25,PANEL_R);});
   if(G.hintId&&G.hintT>0){
     const d=G.diffs.find(s=>s.id===G.hintId);
     [PANEL_L,PANEL_R].forEach(p=>{
@@ -1039,10 +1088,10 @@ function drawBattle(){
       ctx.lineTo(G.reticle.x+c2,G.reticle.y+d2);});ctx.stroke();
     star4(G.reticle.x,G.reticle.y,7,RUST);}
   ctx.restore();
-  rr(528,88,224,24,12);ctx.fillStyle=DEEP;ctx.fill();
-  ctx.strokeStyle=GOLD;ctx.lineWidth=2;rr(528,88,224,24,12);ctx.stroke();
-  txt('DIFFERENCES LEFT · '+fmtTime(G.timer),640,101,'bold 13.5px '+SANS,
-    G.timer<20?'#ff9a7a':CREAM);
+  rr(500,86,280,26,13);ctx.fillStyle=DEEP;ctx.fill();
+  ctx.strokeStyle=GOLD;ctx.lineWidth=2;rr(500,86,280,26,13);ctx.stroke();
+  txt(left()+' LEFT · '+fmtTime(G.timer)+' · ★ x'+G.streak,640,100,
+    'bold 16px '+SANS,G.timer<20?'#ff9a7a':CREAM);
   /* footer ribbon */
   plaque(24,644,1232,58);
   const n=G.diffs.length,sp=Math.min(34,300/Math.max(1,n));
@@ -1055,11 +1104,14 @@ function drawBattle(){
       circ(cx,666,12);ctx.stroke();}}
   txt(G.found.size+' FOUND',58,692,'bold 13px '+SANS,GOLD2,'left');
   const fl=foundList().map(d=>d.label);
-  const story=fl.length?('Found so far: '+fl.join(' · ')+' — '+left()+' still hiding')
+  /* v8: last two finds by name, the rest counted — one short line
+     that survives 640px instead of a shrinking paragraph */
+  const shown=fl.slice(-2).join(' · ')+(fl.length>2?' · +'+(fl.length-2)+' more':'');
+  const story=fl.length?('Found: '+shown+' — '+left()+' still hiding')
     :('Two pictures, '+n+' quiet lies — click where they disagree');
-  ctx.font='italic 19px '+SERIF;
+  ctx.font='italic 21px '+SERIF;
   const tw=ctx.measureText(story).width;
-  txt(story,640,674,'italic '+(tw>760?16.5:19)+'px '+SERIF,CREAM);
+  txt(story,640,674,'italic '+(tw>760?18:21)+'px '+SERIF,CREAM);
   star4(640-Math.min(tw,760)/2-26,674,7,GOLD2);
   star4(640+Math.min(tw,760)/2+26,674,7,GOLD2);
   txt(AU.muted?'SOUND OFF · M':'SOUND ON · M',1228,674,'bold 14px '+SANS,GOLD2,'right');
@@ -1120,23 +1172,60 @@ function drawTitle(){
   txt('Conservatory',302,262,'bold 66px '+SERIF,CREAM);
   txt('a quiet greenhouse, twice.',302,314,'italic 25px '+SERIF,GOLD2);
   goldRule(130,474,348);
-  parchment(92,368,420,88);
-  txt('Twelve scenes. One sleeping cat.',302,396,'bold 22px '+SERIF,INK);
-  txt('108 differences hiding in the leaves.',302,428,'italic 20px '+SERIF,'#6b7a5e');
-  button(92,472,224,54,'Begin  →',()=>{G.screen='map';});
-  button(332,472,180,54,'Scenes',()=>{G.screen='map';});
-  button(92,540,224,54,'Field guide',()=>{G.screen='guide';},true);
-  medallion(386,564,25,'12',null);
-  txt('SCENES',386,602,'bold 12px '+SANS,GOLD2);
-  medallion(474,564,25,'7',null);
-  txt('WAYS IT LIES',474,602,'bold 12px '+SANS,GOLD2);
-  /* hero scene right */
-  drawPanel(622,92,3,true,sceneDiffs(3).map(d=>d.id),G.time);
-  ribbon(638,106,'SECOND PICTURE','7 LIES');
-  drawHedgehog(116,684,0.78);drawFrog(244,686,0.76);
-  drawSnail(354,688,0.76);drawBee(478,680,0.88,G.time);
-  txt('mouse or arrows + Enter · H hint · M sound',1212,686,
-    '15px '+SANS,'rgba(31,61,43,.65)','right');
+  parchment(92,366,420,66);
+  txt('Twelve scenes. One sleeping cat.',302,390,'bold 22px '+SERIF,INK);
+  txt('108 differences hiding in the leaves.',302,418,'italic 20px '+SERIF,'#6b7a5e');
+  /* v8: depth is the focal plaque, not two small medallions */
+  plaque(92,444,420,52);
+  txt('12 SCENES · 108 DIFFERENCES',302,462,'bold 24px '+SANS,CREAM);
+  txt('7 WAYS THE SECOND PICTURE LIES',302,484,'bold 13px '+SANS,GOLD2);
+  /* symmetric button grid: equal widths, Begin leads */
+  button(92,510,204,52,'Begin  →',()=>{G.screen='map';});
+  button(308,510,204,52,'Scenes',()=>{G.screen='map';});
+  button(200,574,204,52,'Field guide',()=>{G.screen='guide';},true);
+  /* v8: the mechanic itself on the title — a mini pair, original vs
+     second picture, three green rings already found */
+  const mini=(mx,second,label,extra)=>{
+    ctx.save();ctx.translate(mx,128);ctx.scale(0.468,0.468);
+    drawPanel(0,0,3,second,sceneDiffs(3).map(d=>d.id),G.time);
+    ctx.restore();
+    rr(mx+10,138,extra?196:132,30,15);ctx.fillStyle=DEEP;ctx.fill();
+    ctx.strokeStyle=GOLD;ctx.lineWidth=2;rr(mx+10,138,extra?196:132,30,15);ctx.stroke();
+    txt(label,mx+24,154,'bold 15px '+SANS,CREAM,'left');
+    if(extra)txt(extra,mx+196,154,'bold 15px '+SANS,GOLD2,'right');};
+  mini(622,false,'ORIGINAL',null);
+  mini(922,true,'SECOND PICTURE','7 LIES');
+  ['mushroom','moon','can'].forEach(id=>{
+    const d=SLOTS.find(s=>s.id===id);
+    [622,922].forEach(mx=>{
+      const cx=mx+d.x*0.468,cy=128+d.y*0.468;
+      ctx.strokeStyle='#1d9e4b';ctx.lineWidth=5;circ(cx,cy,17);ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.8;
+      circ(cx,cy,21);ctx.stroke();
+      ctx.fillStyle='#1d9e4b';circ(cx+17,cy-17,10);ctx.fill();
+      ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();
+      ctx.moveTo(cx+12.4,cy-17);ctx.lineTo(cx+15.8,cy-12.8);
+      ctx.lineTo(cx+22,cy-21.4);ctx.stroke();});});
+  /* counter pill between the pair and the depth plaque */
+  rr(782,392,270,40,20);ctx.fillStyle=DEEP;ctx.fill();
+  ctx.strokeStyle=GOLD;ctx.lineWidth=2.4;rr(782,392,270,40,20);ctx.stroke();
+  txt('4  DIFFERENCES LEFT',917,413,'bold 20px '+SANS,CREAM);
+  parchment(622,452,576,86);
+  txt('Found so far: a mushroom sprouted · the moon filled in',910,482,
+    'italic 20px '+SERIF,INK);
+  txt('the can turned rust — 4 still hiding',910,512,'italic 20px '+SERIF,'#6b7a5e');
+  /* controls as a cream pill in the button row's rhythm */
+  rr(712,556,410,44,22);ctx.fillStyle='#fbf5e2';ctx.fill();
+  ctx.strokeStyle=GOLD;ctx.lineWidth=2;rr(712,556,410,44,22);ctx.stroke();
+  txt('mouse or arrows + Enter · H hint · M sound',917,579,
+    'bold 16px '+SANS,INK);
+  /* residents whole on a floor strip, contact shadows, nothing clipped */
+  ctx.fillStyle='rgba(31,61,43,.16)';rr(52,652,1176,44,22);ctx.fill();
+  ctx.strokeStyle='rgba(201,162,75,.7)';ctx.lineWidth=2;
+  rr(52,652,1176,44,22);ctx.stroke();
+  drawHedgehog(150,660,0.44);drawFrog(330,662,0.44);
+  drawSnail(510,664,0.44);drawBee(690,660,0.56,G.time);
+  drawMouse(870,662,0.46);drawButterfly(1040,660,0.48,'#d97a8a','#e8a558');
 }
 /* ---------------- map -------------------------------------------------- */
 function drawMap(){
@@ -1421,7 +1510,8 @@ function drawClear(){
     star4(cx,300,9,GOLD2);};
   tower(196,1);tower(1084,-1);
   /* ---- title + star medallions ---- */
-  txt((WINGS[(G.scene/4)|0].name+' · '+SCENES[G.scene][0]).toUpperCase(),
+  txt((WINGS[(G.scene/4)|0].name+' · '+SCENES[G.scene][0]+
+    ' · SCENE '+(G.scene+1)+' / 12').toUpperCase(),
     640,166,'bold 17px '+SANS,GOLD2);
   ctx.save();ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=10;ctx.shadowOffsetY=3;
   txt('Scene complete',640,208,'bold 66px '+SERIF,CREAM);ctx.restore();
@@ -1435,10 +1525,17 @@ function drawClear(){
     ctx.strokeStyle='rgba(154,122,46,.8)';ctx.lineWidth=1.4;circ(sx,282,21);ctx.stroke();
     txt(on?'★':'☆',sx,284,'34px '+SERIF,on?'#7a5410':'rgba(247,239,219,.6)');
     leafShape(sx-30,300,26,10,2.6,LEAF2);leafShape(sx+30,300,26,10,0.55,LEAF);}
+  /* v8: the missing star explains itself */
+  rr(492,316,296,30,15);ctx.fillStyle='rgba(16,41,26,.72)';ctx.fill();
+  ctx.strokeStyle='rgba(230,200,120,.8)';ctx.lineWidth=1.8;
+  rr(492,316,296,30,15);ctx.stroke();
+  txt(info.stars>=3?'A flawless hunt — ★★★ earned'
+    :'No wrong clicks earns ★★★',640,332,'bold 15px '+SANS,GOLD2);
   /* ---- resident parade around the cat, symmetric, larger ---- */
-  drawButterfly(408,352,0.95,'#d97a8a','#e8a558');
-  drawButterfly(872,352,0.95,'#8a5a7a','#d97a8a');
-  drawBee(502,330,1.05,G.time);drawDragonfly(778,330,0.9);
+  drawButterfly(376,372,0.95,'#d97a8a','#e8a558');
+  drawButterfly(904,372,0.95,'#8a5a7a','#d97a8a');
+  /* v8: a great moth where the dragonfly read as an umbrella */
+  drawBee(498,382,1.0,G.time);drawButterfly(782,382,1.1,'#8a5a7a','#e6c878');
   drawBird(342,392,1.05,'#2e6f6a');
   ctx.save();ctx.translate(1280,0);ctx.scale(-1,1);
   drawBird(342,392,1.05,'#c96a7a');ctx.restore();
@@ -1450,7 +1547,10 @@ function drawClear(){
   ctx.fillStyle='rgba(16,41,26,.5)';ell(640,516,196,24);ctx.fill();
   drawOwl(428,458,1.18);drawKitten(852,458,1.18);
   drawHedgehog(340,502,1.0);drawFrog(940,502,1.0);
-  drawCat(640,446,1.22,false,G.time);
+  /* v8: celebration pose — tail up, leaf crown, paw raised in spirit */
+  drawCat(640,446,1.22,true,G.time);
+  for(let i=0;i<7;i++){const a=Math.PI*(0.15+i*0.117);
+    leafShape(640+Math.cos(a)*54,368+Math.sin(a)*-12,30,11,a+2.6,i%2?LEAF2:SAGE);}
   for(let i=0;i<7;i++){const a=Math.PI*(0.14+i*0.12);
     leafShape(640+Math.cos(a)*158,472+Math.sin(a)*52,38,13,a+0.7,LEAF2);
     leafShape(640-Math.cos(a)*158,472+Math.sin(a)*52,38,13,Math.PI-a-0.7,LEAF);}
@@ -1471,17 +1571,16 @@ function drawClear(){
       ctx.beginPath();ctx.moveTo(cx-110,552);ctx.lineTo(cx-110,596);ctx.stroke();}
     txt(big,cx,562,'bold 30px '+SERIF,RUST);
     txt(small,cx,586,'bold 11.5px '+SANS,INK);});
-  ctx.font='italic 15.5px '+SERIF;
-  const words=info.labels.join(' · ').split(' ');let line='',ly=610;
-  words.forEach(wd=>{
-    if(ctx.measureText(line+' '+wd).width>820&&ly<632){
-      txt(line,640,ly,'italic 15.5px '+SERIF,'#6b7a5e');line=wd;ly+=21;}
-    else line=line?line+' '+wd:wd;});
-  if(line)txt(line,640,ly,'italic 15.5px '+SERIF,'#6b7a5e');
-  /* floor lanterns, snail + mouse flanking the buttons */
+  /* v8: three finds named big, the rest counted — one readable line */
+  const named=info.labels.slice(0,3).join(' · ')+
+    (info.labels.length>3?' · +'+(info.labels.length-3)+' more':'');
+  txt('Found: '+named,640,618,'italic 19px '+SERIF,'#6b7a5e');
+  /* floor lanterns; snail + mouse on the floor beside the plaque,
+     clear of the buttons, with contact shadows from their draw fns */
   drawLantern(116,632);drawLantern(1164,632);
-  drawSnail(236,676,0.95);drawMouse(1028,676,0.95);
-  if(G.scene<11)button(372,656,260,48,'Next scene  →',()=>startScene(G.scene+1));
+  drawSnail(158,600,0.85);drawMouse(1122,600,0.85);
+  if(G.scene<11)button(372,656,260,48,'Next: '+SCENES[G.scene+1][0].replace('The ','')+'  →',
+    ()=>startScene(G.scene+1));
   else button(372,656,260,48,'The whole glasshouse ✓',()=>{G.screen='map';});
   button(648,656,260,48,'All scenes',()=>{G.screen='map';});
   /* uniform flower row along the bottom edge */
@@ -1736,7 +1835,8 @@ addEventListener('keydown',e=>{
 const shot=q.get('shot');
 if(shot==='battle'){
   startScene(3);
-  ['mushroom','clock','book'].forEach(id=>{G.found.add(id);
+  /* v8 hero: extra + shape + colour, markers far apart, none stacked */
+  ['mushroom','moon','can'].forEach(id=>{G.found.add(id);
     G.caught.add(G.diffs.find(d=>d.id===id).type);});
   G.streak=3;G.score=600;G.hints=2;G.timer=134;
 }else if(shot==='map'){

@@ -15,11 +15,10 @@
 <div id="wrap"><canvas id="cv" width="1280" height="720"></canvas></div>
 <script>
 'use strict';
-/* The Cat's Night Tour — spot the difference across twelve places on
-   three night journeys, 108 differences, seven ways the second picture
-   lies. v21: the cat is solid saturated ginger with a warm-brown
-   outline in every scene, as clear as on the clear screen — she no
-   longer reads pale or transparent against light walls. All canvas,
+/* The Cat's Night Tour — spot the difference across twelve places,
+   108 differences, seven ways the second picture lies. v22: the two
+   outdoor heroes are true panoramas — no window frame, sill, indoor
+   shelf, books or wall clock; camp/dock gear instead. All canvas,
    no images/fonts/network. Click either picture where it disagrees. */
 const cv=document.getElementById('cv');let ctx=cv.getContext('2d');
 const W=1280,H=720,TAU=Math.PI*2;
@@ -176,7 +175,7 @@ function botanicalPrint(x,y,w,h){
   txt('· ❧ ·',x+w/2,y+h-9,'11px '+SERIF,'#8a6a48');
 }
 
-/* ---------------- data: 12 scenes, 108 differences ---------------- */
+/* data: 12 scenes, 108 differences */
 const WINGS=[
  {name:'Harbour & Hearth',note:'harbour to observatory',wall:'#f6edd6',night:'#17384a',accent:RUST},
  {name:'Market Nights',note:'spice market to rainy café',wall:'#f8efdc',night:'#3a2a4a',accent:'#d08a2e'},
@@ -286,20 +285,23 @@ function sceneSlots(i){
   return SLOTS.map(s=>({...s,x:pos[s.id][0],y:pos[s.id][1]}));
 }
 function sceneDiffs(i){
-  const slots=sceneSlots(i);
-  if(i===3)return['mushroom','clock','book','hangpot','moon','butterfly','can']
-    .map(id=>slots.find(s=>s.id===id));
-  if(i===1)return['hangpot','star','book','moon','butterfly','can','clock']
-    .map(id=>slots.find(s=>s.id===id));
-  if(i===10)return['moon','butterfly','can','flower','hangpot','star',
-    'leaf','bird','mushroom','clock','shelfpot']
-    .map(id=>slots.find(s=>s.id===id));
-  if(i===11)return['moon','clock','tail','rug','vase','hangpot',
-    'star','leaf','bird','mushroom','book','shelfpot']
-    .map(id=>slots.find(s=>s.id===id));
-  const r=rng(90210+i*733),pool=slots.slice();
-  for(let k=pool.length-1;k>0;k--){const j=(r()*(k+1))|0;[pool[k],pool[j]]=[pool[j],pool[k]];}
-  return pool.slice(0,SCENES[i][1]);
+  const slots=sceneSlots(i);let out;
+  if(i===3)out=['mushroom','clock','book','hangpot','moon','butterfly','can'];
+  else if(i===1)out=['hangpot','star','book','moon','butterfly','can','clock'];
+  else if(i===10)out=['moon','butterfly','can','flower','hangpot','star',
+    'leaf','bird','mushroom','clock','shelfpot'];
+  else if(i===11)out=['moon','clock','tail','rug','vase','hangpot',
+    'star','leaf','bird','mushroom','book','shelfpot'];
+  else{const r=rng(90210+i*733),pool=slots.slice();
+    for(let k=pool.length-1;k>0;k--){const j=(r()*(k+1))|0;
+      [pool[k],pool[j]]=[pool[j],pool[k]];}
+    out=pool.slice(0,SCENES[i][1]).map(s=>s.id);}
+  out=out.map(id=>slots.find(s=>s.id===id));
+  /* v22 outdoor heroes: the book/clock slots are camp/dock gear */
+  if(i>9)return out.map(d=>d.id==='book'?
+    {...d,label:'the blanket stack changed colour'}:d.id==='clock'?
+    {...d,label:'the compass needle swung'}:d);
+  return out;
 }
 const TOTAL=SCENES.reduce((a,s)=>a+s[1],0); /* 108 */
 
@@ -320,7 +322,7 @@ function startScene(i){
 function foundList(){return G.diffs.filter(d=>G.found.has(d.id));}
 function left(){return G.diffs.length-G.found.size;}
 
-/* ---------------- audio: pentatonic night tour, after first gesture --- */
+/* audio: pentatonic night tour, after first gesture */
 const AU={ctx:null,gain:null,muted:false,notes:0,next:0,step:0};
 function audioStart(){
   if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return;}
@@ -357,7 +359,7 @@ function sfx(kind){
 }
 window.__audio={probe:()=>({ctx:AU.ctx?AU.ctx.state:'none',
   gain:AU.gain?AU.gain.gain.value:null,muted:AU.muted,notes:AU.notes})};
-/* ---------------- the conservatory scene (panel-local 590x520) -------- */
+/* scene (panel-local 590x520) */
 function drawCat(x,y,s,tailUp,t,body,awake){
   body=body||'#d97e2e';const OUT='#7a3e14',PAW='#e8a860';
   ctx.save();ctx.translate(x,y);ctx.scale(s,s);
@@ -423,8 +425,6 @@ function drawCat(x,y,s,tailUp,t,body,awake){
   ctx.strokeStyle='rgba(122,62,20,.85)';ctx.lineWidth=4.6;ctx.lineCap='round';
   [-18,0,18].forEach(dx=>{ctx.beginPath();ctx.moveTo(dx,-76);
     ctx.quadraticCurveTo(dx+3,-64,dx,-56);ctx.stroke();});
-  /* face: asleep everywhere except the clear celebration, where she
-     wakes — open eyes, raised paw, no sleep motes */
   if(awake){
     [-22,22].forEach(dx=>{ctx.fillStyle='#fff';ell(dx,-42,10,12);ctx.fill();
       ctx.fillStyle='#2e6f6a';circ(dx,-41,6.4);ctx.fill();
@@ -1561,8 +1561,6 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
     const bx=ax+aw*u,by=ay+ah*v;
     ctx.beginPath();ctx.moveTo(bx-11,by);ctx.quadraticCurveTo(bx-4,by-7,bx,by);
     ctx.quadraticCurveTo(bx+4,by-7,bx+11,by);ctx.stroke();});
-  /* v11: the view outside belongs to the theme — sea, city, domes,
-     mountains, snow, dunes, fairground, hills */
   drawView(L,ax,ay,aw,ah);
   if(L.kind==='cafe'){ctx.strokeStyle='rgba(180,220,235,.75)';ctx.lineWidth=2.6;
     ctx.lineCap='round';const rr2=rng(97);
@@ -1609,8 +1607,10 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
   ctx.moveTo(ax+aw*.34,ay);ctx.lineTo(ax+aw*.52,ay);
   ctx.lineTo(ax+aw*.24,ay+ah);ctx.lineTo(ax+aw*.1,ay+ah);ctx.closePath();ctx.fill();}
   ctx.restore();
+  /* v22: outdoor heroes have no window frame — open panorama */
+  if(!outdoor){
   ctx.strokeStyle=DEEP;ctx.lineWidth=9;archPath(ax,ay,aw,ah,shape);ctx.stroke();
-  ctx.strokeStyle=GOLD;ctx.lineWidth=2.4;archPath(ax+9,ay+4,aw-18,ah-4,shape);ctx.stroke();
+  ctx.strokeStyle=GOLD;ctx.lineWidth=2.4;archPath(ax+9,ay+4,aw-18,ah-4,shape);ctx.stroke();}
   if(!outdoor)for(let i=0;i<13;i++){const a=Math.PI*(1.05+i*0.075),
       jx=ax+aw/2+Math.cos(a)*(aw/2-24),jy=ay+aw/2+Math.sin(a)*(aw/2-24);
     if(jy<ay+8)continue;
@@ -1628,10 +1628,11 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
       ctx.strokeStyle=GOLD;ctx.lineWidth=4;ctx.beginPath();
       ctx.moveTo(cx-sd*2,ay+ah*.62);ctx.quadraticCurveTo(cx+sd*34,ay+ah*.66,cx+sd*32,ay+ah*.7);
       ctx.stroke();});}
-  /* sill + residents on it */
+  /* sill + residents on it (indoor only) */
+  if(!outdoor){
   ctx.fillStyle='#8a6a48';rr(ax-12,ay+ah-4,aw+24,15,5);ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(ax-12,ay+ah-4,aw+24,4);
-  if(!outdoor){candle(ax+34,ay+ah-6,0.92);candle(ax+aw-34,ay+ah-6,0.92);}
+  candle(ax+34,ay+ah-6,0.92);candle(ax+aw-34,ay+ah-6,0.92);}
   /* hanging pot (slot) + a plain twin */
   [[P.hangpot,has('hangpot')?TEAL:TERRA],
    ...(Math.abs(590-P.hangpot[0]-P.shelfpot[0])>96?
@@ -1650,9 +1651,18 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
     crate(sx+2,sy+176,86,'#c9a86e');crate(sx+96,sy+176,86);}
   else if(L.kind==='lighthouse'){ctx.fillStyle='#6e5238';
     [sx+8,sx+164].forEach(x=>ctx.fillRect(x,sy-4,13,196));
+    /* dock planks the gear rests on, rope strung between posts */
+    [sy+38,sy+166].forEach(y=>{
+      ctx.fillStyle='#a87f4e';rr(sx-4,y,192,13,4);ctx.fill();
+      ctx.strokeStyle='rgba(90,64,36,.65)';ctx.lineWidth=2.2;
+      rr(sx-4,y,192,13,4);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(sx+2,y+6);ctx.lineTo(sx+182,y+6);ctx.stroke();});
     ctx.strokeStyle='rgba(247,239,219,.75)';ctx.lineWidth=3;
     ctx.beginPath();ctx.moveTo(sx+14,sy+54);
     ctx.quadraticCurveTo(sx+92,sy+76,sx+170,sy+54);ctx.stroke();}
+  /* v22: no indoor shelf boards/brackets/jar outdoors — the slot
+     gear sits on the crates / dock posts drawn above */
+  if(!outdoor){
   ctx.fillStyle='#8a6a48';rr(sx,sy+38,184,12,4);ctx.fill();
   rr(sx,sy+166,184,12,4);ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(sx,sy+38,184,3.4);
@@ -1660,13 +1670,14 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
   ctx.fillStyle='#6e5238';
   [[sx+10,sy+50],[sx+156,sy+50],[sx+10,sy+178],[sx+156,sy+178]].forEach(([bx,by])=>{
     ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+18,by);ctx.lineTo(bx,by+18);
-    ctx.closePath();ctx.fill();});
+    ctx.closePath();ctx.fill();});}
   potPlant(P.shelfpot[0],P.shelfpot[1],0.66,has('shelfpot')?TEAL:TERRA,LEAF2);
+  if(!outdoor){
   rr(sx+108,sy+2,34,36,9);ctx.fillStyle='rgba(125,155,106,.55)';ctx.fill();
   ctx.strokeStyle='rgba(62,107,69,.7)';ctx.lineWidth=2.6;rr(sx+108,sy+2,34,36,9);ctx.stroke();
   ctx.fillStyle=CREAM;ctx.fillRect(sx+114,sy+11,22,19);
   leafShape(sx+117,sy+24,15,7,-0.5,LEAF);
-  ctx.fillStyle='#8a6a48';rr(sx+105,sy-6,40,11,4);ctx.fill();
+  ctx.fillStyle='#8a6a48';rr(sx+105,sy-6,40,11,4);ctx.fill();}
   if(!has('lamp'))glow(P.lamp[0],P.lamp[1],62,'rgba(255,214,130,.65)');
   ctx.strokeStyle='#6e5238';ctx.lineWidth=3.4;ctx.beginPath();
   ctx.moveTo(P.lamp[0],sy+50);ctx.lineTo(P.lamp[0],P.lamp[1]-22);ctx.stroke();
@@ -1679,6 +1690,43 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
   ctx.fillStyle='#6e5238';rr(P.lamp[0]-24,P.lamp[1]-29,48,10,4);ctx.fill();
   rr(P.lamp[0]-24,P.lamp[1]+28,48,9,4);ctx.fill();
   const bookCols=[LEAF,has('book')?TEAL:RUST,'#e0b84e'];
+  if(outdoor){
+    /* folded blanket stack on the crates / dock, middle one lies */
+    bookCols.forEach((c,i)=>{
+      const bx=P.book[0]-44+(i%2)*7,by=P.book[1]+12-i*21;
+      shadow(P.book[0],by+22,46);
+      rr(bx,by,88,20,9);ctx.fillStyle=c;ctx.fill();
+      ctx.strokeStyle='rgba(60,32,16,.45)';ctx.lineWidth=2.2;
+      rr(bx,by,88,20,9);ctx.stroke();
+      ctx.fillStyle='rgba(255,243,214,.75)';
+      ctx.fillRect(bx+10,by+4,7,12);ctx.fillRect(bx+71,by+4,7,12);
+      ctx.fillStyle='rgba(255,255,255,.28)';ctx.fillRect(bx+4,by+3,80,5);
+      if(i===0){ctx.strokeStyle='#e8d9b8';ctx.lineWidth=2.6;
+        for(let fx=bx+8;fx<bx+84;fx+=9){ctx.beginPath();
+          ctx.moveTo(fx,by+20);ctx.lineTo(fx-2,by+30);ctx.stroke();}}});
+    /* brass compass on a post: the needle swings, no wall clock */
+    const cx2=P.clock[0],cy2=P.clock[1];
+    ctx.fillStyle='#6e5238';ctx.fillRect(cx2-5,cy2+30,10,44);
+    shadow(cx2,cy2+38,38);
+    ctx.fillStyle='#9a7a2e';circ(cx2,cy2,38);ctx.fill();
+    ctx.strokeStyle='rgba(60,40,10,.6)';ctx.lineWidth=2.4;circ(cx2,cy2,38);ctx.stroke();
+    ctx.fillStyle=CREAM;circ(cx2,cy2,31);ctx.fill();
+    ctx.strokeStyle=GOLD;ctx.lineWidth=2.2;circ(cx2,cy2,27);ctx.stroke();
+    ctx.fillStyle=INK;
+    for(let i=0;i<8;i++){const a=i/8*TAU;
+      circ(cx2+Math.sin(a)*23,cy2-Math.cos(a)*23,i%2?1.8:3);ctx.fill();}
+    txt('N',cx2,cy2-17,'bold 13px '+SANS,RUST);
+    const na=(has('clock')?0.85:0.3)*Math.PI;
+    ctx.fillStyle=RUST;ctx.beginPath();
+    ctx.moveTo(cx2+Math.sin(na)*24,cy2-Math.cos(na)*24);
+    ctx.lineTo(cx2+Math.cos(na)*6,cy2+Math.sin(na)*6);
+    ctx.lineTo(cx2-Math.sin(na)*15,cy2+Math.cos(na)*15);
+    ctx.lineTo(cx2-Math.cos(na)*6,cy2-Math.sin(na)*6);
+    ctx.closePath();ctx.fill();
+    ctx.fillStyle=INK;circ(cx2,cy2,4.4);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.4)';
+    ell(cx2-13,cy2-15,11,6,-0.7);ctx.fill();
+  }else{
   [-32,0,32].forEach((dx,i)=>{
     const bx=P.book[0]+dx-13,by=P.book[1]-34;
     rr(bx,by,27,68,3);ctx.fillStyle=bookCols[i];ctx.fill();
@@ -1686,7 +1734,7 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
     ctx.fillStyle=CREAM;ctx.fillRect(bx+5,by+12,17,21);
     ctx.strokeStyle=GOLD;ctx.lineWidth=2.4;ctx.beginPath();
     ctx.moveTo(bx+3,by+57);ctx.lineTo(bx+24,by+57);ctx.stroke();});
-  drawClock(P.clock[0],P.clock[1],38,has('clock')?4:3);
+  drawClock(P.clock[0],P.clock[1],38,has('clock')?4:3);}
   /* v11 big plant per theme; one leaf is always the missing-leaf slot */
   const [plx,ply]=L.plant;
   if(L.plantKind==='palm'){
@@ -1787,11 +1835,6 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
   ctx.strokeStyle='rgba(90,64,36,.55)';ctx.lineWidth=2.4;
   ctx.beginPath();ctx.moveTo(0,448);ctx.lineTo(590,448);ctx.stroke();
   glow(L.cat[0],478,180,'rgba(255,220,150,.35)');
-  /* v18: petal row and edge festoon columns removed — two dressing
-     layers less at the panel edges, the pictures breathe */
-  /* v12 front depth sits under the slot objects and the cat, so
-     light and texture enrich the room without dulling a hiding
-     place or the focal resident */
   drawDepthFront(L,sceneIdx);
   /* slot objects on the floor / sill */
   if(!has('butterfly'))drawButterfly(P.butterfly[0],P.butterfly[1],1.08,'#e8a558','#d97a8a');
@@ -1935,8 +1978,6 @@ function button(x,y,w,h,label,action,alt){
   rr(x+9,y+9,w-18,h-18,(h-18)/2);ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle='rgba(255,255,255,.14)';rr(x+8,y+6,w-16,h*0.36,h*0.18);ctx.fill();
   ctx.fillStyle='rgba(0,0,0,.18)';rr(x+10,y+h-13,w-20,7,3.5);ctx.fill();
-  /* v9: narrow buttons skip the medallion/leaf so they never cover
-     the label (title Scenes/Guide) */
   if(w>=170){
     ctx.fillStyle='rgba(20,48,31,.55)';circ(x+30,y+h/2,15);ctx.fill();
     ctx.strokeStyle=GOLD2;ctx.lineWidth=1.8;circ(x+30,y+h/2,15);ctx.stroke();
@@ -2088,8 +2129,6 @@ function drawBattle(){
     else{ctx.strokeStyle='rgba(247,239,219,.75)';ctx.lineWidth=2.6;
       circ(cx,674,12);ctx.stroke();}}
   const fl=foundList().map(d=>d.label);
-  /* v8: last two finds by name, the rest counted — one short line
-     that survives 640px instead of a shrinking paragraph */
   const shown=fl.slice(-2).join(' · ')+(fl.length>2?' · +'+(fl.length-2)+' more':'');
   const story=fl.length?('Found: '+shown+' — '+left()+' still hiding')
     :('Two pictures, '+n+' quiet lies — click where they disagree');
@@ -2135,9 +2174,7 @@ function drawTitle(){
   bunting(24,16,430,8,30,11,1);
   bunting(850,8,1256,16,30,11,4);
   paperLantern(586,64,20,'#d97a8a');
-  /* v6: one ordered festoon column in the gutter between arch and panel */
   festoonColumn(586,150,560,10,1);
-  /* arch backdrop */
   ctx.save();
   ctx.beginPath();ctx.moveTo(52,648);ctx.lineTo(52,300);
   ctx.arc(302,300,250,Math.PI,0);ctx.lineTo(552,648);ctx.closePath();
@@ -2153,7 +2190,6 @@ function drawTitle(){
   for(let i=0;i<46;i++){ctx.fillStyle='rgba(255,243,214,'+(0.3+sr()*0.6)+')';
     circ(60+sr()*484,70+sr()*520,sr()*1.8+0.6);ctx.fill();}
   star4(150,150,10,GOLD2);star4(470,210,8,GOLD2);star4(120,430,8,GOLD2);
-  /* v12: crescent over the title, hills and pines at the arch foot */
   glow(302,112,64,'rgba(255,233,176,.5)');
   ctx.fillStyle='#f6df9e';circ(302,112,30);ctx.fill();
   ctx.fillStyle=g;circ(318,102,26);ctx.fill();
@@ -2176,24 +2212,18 @@ function drawTitle(){
   parchment(92,366,420,66);
   txt('Twelve places. One sleeping cat.',302,390,'bold 22px '+SERIF,INK);
   txt('108 differences hiding in plain sight.',302,418,'italic 20px '+SERIF,'#6b7a5e');
-  /* v8: depth is the focal plaque, not two small medallions */
   plaque(92,444,420,52);
   txt('12 PLACES · 108 DIFFERENCES',302,462,'bold 21px '+SANS,CREAM);
   txt('7 WAYS THE SECOND PICTURE LIES',302,484,'bold 13px '+SANS,GOLD2);
-  /* v9: one button row, one hierarchy — Begin wide and deep-green,
-     Scenes and Field guide equal parchment secondaries beside it */
   button(92,510,196,56,'Begin  →',()=>{G.screen='map';});
   button(300,510,104,56,'Scenes',()=>{G.screen='map';},true);
   button(416,510,96,56,'Guide',()=>{G.screen='guide';},true);
   txt('mouse or arrows + Enter · H hint · M sound',302,592,
     'bold 15px '+SANS,'rgba(247,239,219,.85)');
-  /* v8: the mechanic itself on the title — a mini pair, original vs
-     second picture, three green rings already found */
   const mini=(mx,second,label,extra)=>{
     ctx.save();ctx.translate(mx,128);ctx.scale(0.468,0.468);
     drawPanel(0,0,3,second,sceneDiffs(3).map(d=>d.id),G.time);
     ctx.restore();
-    /* v9: label pill sized from the measured text, never mepet tepi */
     ctx.font='bold 15px '+SANS;
     const lw=ctx.measureText(label).width+(extra?86:44);
     rr(mx+10,138,lw,30,15);ctx.fillStyle=DEEP;ctx.fill();
@@ -2203,8 +2233,6 @@ function drawTitle(){
     if(extra)txt(extra,mx+10+lw-14,154,'bold 15px '+SANS,GOLD2,'right');};
   mini(622,false,'ORIGINAL',null);
   mini(922,true,'SECOND PICTURE','7 LIES');
-  /* v12: three finds far apart in the thumbnail — moon, butterfly,
-     can — measured so rings and badges never stack at mini scale */
   ['moon','butterfly','can'].forEach(id=>{
     const d=sceneSlots(3).find(s=>s.id===id);
     [622,922].forEach(mx=>{
@@ -2223,7 +2251,6 @@ function drawTitle(){
       ctx.strokeStyle='#fff';ctx.lineWidth=3.4;ctx.lineCap='round';ctx.beginPath();
       ctx.moveTo(bx-5,by);ctx.lineTo(bx-1.4,by+4.6);
       ctx.lineTo(bx+5.6,by-4.8);ctx.stroke();});});
-  /* counter pill between the pair and the depth plaque */
   rr(782,392,270,40,20);ctx.fillStyle=DEEP;ctx.fill();
   ctx.strokeStyle=GOLD;ctx.lineWidth=2.4;rr(782,392,270,40,20);ctx.stroke();
   txt('4  DIFFERENCES LEFT',917,413,'bold 20px '+SANS,CREAM);
@@ -2231,16 +2258,12 @@ function drawTitle(){
   txt('Found so far: the moon filled in · the butterfly left',910,482,
     'italic 20px '+SERIF,INK);
   txt('the can turned rust — 4 still hiding',910,512,'italic 20px '+SERIF,'#6b7a5e');
-  /* v9: the three wings named as equal chips — structure, not a
-     technical controls sticker (controls sit under the buttons) */
   WINGS.forEach((wing,wI)=>{
     const cx=622+wI*196;
     plaque(cx,556,184,44);
     txt(['≈','♣','▲'][wI],cx+24,579,'bold 20px '+SERIF,GOLD2);
     txt(wing.name.toUpperCase(),cx+104,579,
       'bold '+(wing.name.length>14?13:15)+'px '+SANS,CREAM);});
-  /* v9: residents whole and larger on a planted floor strip — soil,
-     flower row and contact shadows, part of the scene not stickers */
   ctx.fillStyle='rgba(31,61,43,.20)';rr(52,646,1176,56,24);ctx.fill();
   ctx.strokeStyle='rgba(201,162,75,.7)';ctx.lineWidth=2;
   rr(52,646,1176,56,24);ctx.stroke();
@@ -2258,9 +2281,6 @@ function drawTitle(){
   paperLantern(84,672,15,'#e8a558');paperLantern(1196,672,15,'#8a5a7a');
 }
 /* ---------------- map -------------------------------------------------- */
-/* v12: each map node carries its place as a tiny landmark drawing,
-   not a glyph — boat, loaf, book, telescope, spice sack, apple,
-   pot, cup, pine, ferris wheel, cactus, lighthouse */
 function mapMotif(i,cx,cy,done){
   const c1=done?GOLD2:RUST,c2=done?CREAM:INK;
   ctx.save();ctx.translate(cx,cy-16);ctx.scale(1.28,1.28);
@@ -2363,8 +2383,6 @@ function drawMap(){
     ctx.lineTo(1236,y+142);ctx.closePath();ctx.fill();
     ctx.restore();
     ctx.fillStyle='rgba(184,147,94,.35)';ctx.fillRect(52,y+112,1176,22);
-    /* v9: shorter wing plaque so the resident below stands whole
-       on the band floor, clear of the plaque */
     plaque(62,y+16,242,62);
     txt(wing.name,82,y+40,'bold 24px '+SERIF,CREAM,'left');
     txt(wing.note,82,y+64,'italic 15.5px '+SERIF,GOLD2,'left');
@@ -2406,14 +2424,11 @@ function drawMap(){
       const st=G.stars[i]?(' · '+'★★★'.slice(0,G.stars[i])):'';
       txt(SCENES[i][1]+' DIFFERENCES'+st,cx,cy+91,'bold 13.5px '+SANS,'#8a6a48');
     }
-    /* v9: residents whole inside the band on its floor line, and a
-       moth where the dragonfly read as an umbrella */
     if(wI===0){drawHedgehog(150,y+116,0.62);}
     if(wI===1){drawFrog(130,y+114,0.68);drawButterfly(972,y+44,0.85,'#8a5a7a','#e6c878');drawBee(1046,y+32,0.8,G.time);}
     if(wI===2){drawSnail(140,y+118,0.62);vine(1218,y+4,120,-1);}
   }
   button(44,632,190,54,'← Title',()=>{G.screen='title';});
-  /* v9: the bottom band carries progress, not empty paper */
   const doneN=Object.keys(G.stars).filter(k=>G.stars[k]>0).length,
     starN=Object.values(G.stars).reduce((a,s)=>a+s,0);
   plaque(262,632,756,54);
@@ -2438,7 +2453,6 @@ function guideIcon(type,x,y){
     circ(56,0,30);ctx.stroke();ctx.setLineDash([]);
     txt('gone',56,1,'italic 17px '+SERIF,'rgba(31,61,43,.55)');}
   else if(type==='extra'){
-    /* v9: a whole night sky in each disc, not two dark circles */
     [[-54,false],[56,true]].forEach(([cx,more])=>{
       ctx.save();ctx.beginPath();ctx.arc(cx,0,36,0,TAU);ctx.clip();
       ctx.fillStyle=DEEP;ctx.fillRect(cx-36,-36,72,72);
@@ -2513,7 +2527,6 @@ function drawGuide(){
     txt(name,x+143,y+146,'bold 23px '+SERIF,INK);
     txt(quote,x+143,y+172,'italic 17px '+SERIF,'#6b7a5e');
     medallion(x+34,y+196,17,String(i+1),null);
-    /* v9: collection progress — caught stamps, the rest still to hunt */
     if(G.caught.has(type)){
       ctx.save();ctx.translate(x+222,y+198);ctx.rotate(-0.09);
       rr(-52,-16,104,32,16);ctx.strokeStyle='#1d9e4b';ctx.lineWidth=3;ctx.stroke();
@@ -2527,7 +2540,6 @@ function drawGuide(){
     if(i===3)drawBee(x+258,y+16,0.8,G.time);
     if(i===5)drawButterfly(x+254,y+10,0.62,'#c9b8d9','#e8a0ae');
   });
-  /* v6: festoon rows in the measured gaps between and below card rows */
   festoonRow(84,1196,373,25,2);
   festoonRow(300,1196,616,20,0);
   /* eighth card: the total */
@@ -2603,7 +2615,6 @@ function drawClear(){
   for(let i=0;i<=10;i++){const a=Math.PI*(1+i/10);
     ctx.beginPath();ctx.moveTo(640+Math.cos(a)*120,562+Math.sin(a)*112);
     ctx.lineTo(640+Math.cos(a)*562,562+Math.sin(a)*524);ctx.stroke();}
-  /* v12: the moon sits in front of the glass ribs, whole */
   glow(640,104,124,'rgba(255,233,176,.5)');
   ctx.fillStyle=mg;circ(640,104,44);ctx.fill();
   ctx.fillStyle='rgba(190,160,100,.5)';

@@ -1525,17 +1525,23 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
   const [ax,ay,aw,ah,shape]=L.arch;
   ctx.save();archPath(ax,ay,aw,ah,shape);
   const ng=ctx.createLinearGradient(0,ay,0,ay+ah);
-  ng.addColorStop(0,L.night);ng.addColorStop(.65,'#2c5a40');ng.addColorStop(1,'#3e6b45');
+  ng.addColorStop(0,L.night);ng.addColorStop(.55,'#35684c');ng.addColorStop(1,'#568a5c');
   if(L.kind==='lighthouse'){ng.addColorStop(0,'#7a5a6e');ng.addColorStop(.6,'#d98a6a');
     ng.addColorStop(1,'#f2c078');}
   ctx.fillStyle=ng;ctx.fill();ctx.clip();
   const sr=rng(1234+sceneIdx*17);
-  for(let i=0;i<34;i++){const sx=ax+sr()*aw,sy=ay+sr()*ah*.7;
+  for(let i=0;i<56;i++){const sx=ax+sr()*aw,sy=ay+sr()*ah*.7;
     ctx.fillStyle='rgba(255,243,214,'+(0.35+sr()*0.6)+')';
     circ(sx,sy,sr()*1.9+0.6);ctx.fill();}
   if(has('star'))star4(P.star[0],P.star[1],17,'#fff3d6');
   else star4(P.star[0],P.star[1],7,'rgba(255,233,176,.55)');
-  glow(P.moon[0],P.moon[1],86,'rgba(255,233,176,.4)');
+  glow(P.moon[0],P.moon[1],128,'rgba(255,233,176,.5)');
+  [['rgba(140,230,190,.20)',.3],['rgba(240,170,200,.16)',.42],
+   ['rgba(255,220,150,.15)',.54]].forEach(([c,u])=>{
+    ctx.strokeStyle=c;ctx.lineWidth=17;ctx.lineCap='round';ctx.beginPath();
+    ctx.moveTo(ax-10,ay+ah*u);
+    ctx.quadraticCurveTo(ax+aw*.5,ay+ah*(u-.17),ax+aw+10,ay+ah*(u-.05));
+    ctx.stroke();});
   if(has('moon')||L.kind==='lighthouse'){
     const mg=ctx.createRadialGradient(P.moon[0]-14,P.moon[1]-16,6,P.moon[0],P.moon[1],44);
     mg.addColorStop(0,'#fff6da');mg.addColorStop(1,L.kind==='lighthouse'?'#f2a65a':'#e8d29a');
@@ -1562,10 +1568,6 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
     for(let i=0;i<46;i++){const x=ax+14+rr2()*(aw-28),y=ay+20+rr2()*(ah-70);
       ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-8,y+28);ctx.stroke();
       ctx.fillStyle='rgba(200,230,240,.8)';circ(x-8,y+30,2.4);ctx.fill();}}
-  /* v12: the window centre lives in every theme — hanging star
-     lanterns, a bird flock crossing the middle, a shooting star,
-     layered mist and a row of far lights along the sill line.
-     All unconditional, identical in both pictures. */
   [[0.16,54],[0.45,36]].forEach(([u,dy])=>{
     const hx=ax+aw*u,hy=ay+dy;
     ctx.strokeStyle='rgba(230,200,120,.75)';ctx.lineWidth=2;
@@ -1814,7 +1816,7 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
     owl:()=>drawOwl(ax+36,ay+ah-44,0.82),moth:()=>drawButterfly(300,250,0.9,'#e8d9b8','#c9a87e'),
     bird:()=>drawBird(500,400,0.9,'#c96a7a')};
   (res[L.resident]||res.hedgehog)();
-  drawCat(L.cat[0],L.cat[1],0.9,has('tail'),t,
+  drawCat(L.cat[0],L.cat[1],0.99,has('tail'),t,
     ['#e8a558','#e0a878','#d99a68','#e8b078'][(sceneIdx/4)|0]);
   if(has('rug')){ctx.strokeStyle=TEAL;ctx.lineWidth=9;ctx.beginPath();
     ctx.ellipse(P.rug[0],P.rug[1],88,20,0,0.15,Math.PI-0.15);ctx.stroke();}
@@ -1954,8 +1956,8 @@ function medallion(x,y,r,big,small){
     ctx.strokeStyle='rgba(154,122,46,.65)';ctx.lineWidth=2;ctx.beginPath();
     ctx.moveTo(x+Math.cos(a)*(r-4),y+Math.sin(a)*(r-4));
     ctx.lineTo(x+Math.cos(a)*(r-10),y+Math.sin(a)*(r-10));ctx.stroke();}
-  txt(big,x,y-(small?9:0),'bold '+(r>40?54:34)+'px '+SERIF,RUST);
-  if(small)txt(small,x,y+r*0.48,'bold 12px '+SANS,INK);
+  txt(big,x,y-(small?r*0.2:0),'bold '+Math.round(r*(big.length>2?0.92:1.3))+'px '+SERIF,RUST);
+  if(small)txt(small,x,y+r*0.52,'bold '+(r>40?15:12)+'px '+SANS,INK);
 }
 function fmtTime(s){s=Math.max(0,Math.ceil(s));
   return ((s/60)|0)+':'+String(s%60).padStart(2,'0');}
@@ -2014,30 +2016,27 @@ function marker(cx,cy,r,pan,others){
 function drawBattle(){
   paper();buttons.length=0;
   const i=G.scene,wing=WINGS[(i/4)|0],shakeX=G.shake>0?Math.sin(G.time*70)*5*G.shake:0;
-  /* header zone y12-84, pill row y88-112, panels from y112: the
-     DIFFERENCES LEFT pill sits in its own row and never overlaps a panel */
-  /* v9: header says each thing once — scene left, depth right,
-     the counter medallion alone carries how many are left */
-  plaque(24,12,520,72);
+  plaque(24,12,462,72);
   ctx.fillStyle=LAYOUTS[i].accent;rr(38,24,7,48,3.5);ctx.fill();
-  txt(SCENES[i][0],58,38,'bold 32px '+SERIF,CREAM,'left');
+  txt(SCENES[i][0],58,39,'bold 34px '+SERIF,CREAM,'left');
   txt((wing.name+' · scene '+(i+1)+' of 12').toUpperCase(),60,66,'bold 15px '+SANS,GOLD2,'left');
-  plaque(736,12,520,72);
-  txt('108 DIFFERENCES IN ALL',996,28,'bold 17px '+SANS,GOLD2);
+  plaque(794,12,462,72);
+  txt('108 DIFFERENCES IN ALL',1025,28,'bold 17px '+SANS,GOLD2);
   ctx.strokeStyle='rgba(230,200,120,.55)';ctx.lineWidth=1.6;ctx.beginPath();
-  ctx.moveTo(760,40);ctx.lineTo(1232,40);ctx.stroke();
+  ctx.moveTo(818,40);ctx.lineTo(1232,40);ctx.stroke();
   /* v8: three big stats only — streak moves beside the counter,
      small text is the first thing lost at feed size */
   const stats=[['✓',G.found.size+'/'+G.diffs.length,'FOUND'],
-    ['✦','x'+G.hints,'HINTS'],['✦',String(G.score),'SCORE']];
+    ['✦','x'+G.hints,'HINTS'],['★','x'+G.streak,'STREAK'],
+    ['◷',fmtTime(G.timer),'LEFT']];
   stats.forEach(([ic,v,lab],k)=>{
-    const cx=826+k*170;
+    const cx=852+k*116;
     if(k){ctx.strokeStyle='rgba(230,200,120,.4)';ctx.beginPath();
-      ctx.moveTo(cx-85,46);ctx.lineTo(cx-85,74);ctx.stroke();}
+      ctx.moveTo(cx-58,46);ctx.lineTo(cx-58,74);ctx.stroke();}
     txt(ic+' '+v,cx,56,'bold 24px '+SANS,CREAM);
     txt(lab,cx,73,'bold 12px '+SANS,'rgba(247,239,219,.8)');});
   /* counter medallion: the number is the biggest thing in the header */
-  medallion(640,48,44,String(left()),'LEFT');
+  medallion(640,54,52,String(left()),'LEFT');
   /* panels */
   const ids=G.diffs.map(d=>d.id);
   ctx.save();ctx.translate(shakeX,0);
@@ -2072,12 +2071,6 @@ function drawBattle(){
       ctx.lineTo(G.reticle.x+c2,G.reticle.y+d2);});ctx.stroke();
     star4(G.reticle.x,G.reticle.y,7,RUST);}
   ctx.restore();
-  /* v9: one counter only — the medallion number; this pill carries
-     just the clock and the streak, no repeated LEFT */
-  rr(532,86,216,26,13);ctx.fillStyle=DEEP;ctx.fill();
-  ctx.strokeStyle=GOLD;ctx.lineWidth=2;rr(532,86,216,26,13);ctx.stroke();
-  txt(fmtTime(G.timer)+' left · ★ x'+G.streak,640,100,
-    'bold 16px '+SANS,G.timer<20?'#ff9a7a':CREAM);
   /* footer ribbon */
   plaque(24,644,1232,58);
   const n=G.diffs.length,sp=Math.min(34,300/Math.max(1,n));
@@ -2340,7 +2333,7 @@ function drawMap(){
     const y=146+wI*158,wing=WINGS[wI];
     parchment(44,y,1192,142);
     const bg=ctx.createLinearGradient(0,y,0,y+142);
-    bg.addColorStop(0,['rgba(125,155,106,.20)','rgba(208,138,46,.16)','rgba(138,90,122,.16)'][wI]);
+    bg.addColorStop(0,['rgba(46,111,106,.34)','rgba(208,138,46,.30)','rgba(90,70,140,.30)'][wI]);
     bg.addColorStop(1,'rgba(255,255,255,0)');
     rr(44,y,1192,142,16);ctx.fillStyle=bg;ctx.fill();
     ctx.save();rr(44,y,1192,142,16);ctx.clip();
@@ -2354,6 +2347,10 @@ function drawMap(){
           circ(xx,yy,4.4);ctx.fill();}}
     else{for(let x=76;x<1220;x+=62)
       star4(x,y+30+((x*7)%80),5,'rgba(138,90,122,.34)');}
+    ctx.fillStyle=['rgba(23,61,40,.20)','rgba(138,74,51,.18)','rgba(36,52,79,.22)'][wI];
+    ctx.beginPath();ctx.moveTo(44,y+142);ctx.lineTo(44,y+104);
+    for(let x=44;x<=1236;x+=149)ctx.quadraticCurveTo(x+74,y+72+((x+wI*53)%37),x+149,y+104);
+    ctx.lineTo(1236,y+142);ctx.closePath();ctx.fill();
     ctx.restore();
     ctx.fillStyle='rgba(184,147,94,.35)';ctx.fillRect(52,y+112,1176,22);
     /* v9: shorter wing plaque so the resident below stands whole
@@ -2370,22 +2367,21 @@ function drawMap(){
     for(let k=0;k<4;k++){
       const i=wI*4+k,cx=372+k*248,cy=y+56,done=G.stars[i]>0;
       buttons.push({x:cx-96,y:cy-46,w:192,h:128,action:()=>startScene(i)});
-      if(done){const ng=ctx.createRadialGradient(cx-12,cy-14,6,cx,cy,44);
+      glow(cx,cy,64,'rgba(255,220,150,.4)');
+      if(done){const ng=ctx.createRadialGradient(cx-12,cy-14,6,cx,cy,48);
         ng.addColorStop(0,'#2e6b45');ng.addColorStop(1,DEEP2);
-        ctx.fillStyle=ng;circ(cx,cy,43);ctx.fill();}
-      else{const ng=ctx.createRadialGradient(cx-12,cy-14,6,cx,cy,44);
+        ctx.fillStyle=ng;circ(cx,cy,47);ctx.fill();}
+      else{const ng=ctx.createRadialGradient(cx-12,cy-14,6,cx,cy,48);
         ng.addColorStop(0,'#fff8e6');ng.addColorStop(1,'#eedcae');
-        ctx.fillStyle=ng;circ(cx,cy,43);ctx.fill();}
-      ctx.strokeStyle=GOLD;ctx.lineWidth=3.4;circ(cx,cy,43);ctx.stroke();
+        ctx.fillStyle=ng;circ(cx,cy,47);ctx.fill();}
+      ctx.strokeStyle=GOLD;ctx.lineWidth=3.6;circ(cx,cy,47);ctx.stroke();
       for(let tI=0;tI<24;tI++){const a=tI/24*TAU;
         ctx.strokeStyle='rgba(154,122,46,.65)';ctx.lineWidth=2;ctx.beginPath();
-        ctx.moveTo(cx+Math.cos(a)*39,cy+Math.sin(a)*39);
-        ctx.lineTo(cx+Math.cos(a)*33,cy+Math.sin(a)*33);ctx.stroke();}
-      /* v9: the node is a landmark, not a plain number — a little
-         glasshouse arch with the scene's own motif inside it */
-      ctx.save();ctx.beginPath();ctx.arc(cx,cy,36,0,TAU);ctx.clip();
+        ctx.moveTo(cx+Math.cos(a)*43,cy+Math.sin(a)*43);
+        ctx.lineTo(cx+Math.cos(a)*37,cy+Math.sin(a)*37);ctx.stroke();}
+          ctx.save();ctx.beginPath();ctx.arc(cx,cy,40,0,TAU);ctx.clip();
       ctx.fillStyle=done?'rgba(255,243,214,.16)':'rgba(62,107,69,.14)';
-      ctx.fillRect(cx-36,cy-36,72,72);
+      ctx.fillRect(cx-40,cy-40,80,80);
       ctx.strokeStyle=done?'rgba(230,200,120,.75)':'rgba(62,107,69,.55)';
       ctx.lineWidth=2.6;ctx.beginPath();
       ctx.moveTo(cx-24,cy+34);ctx.lineTo(cx-24,cy-2);
@@ -2396,9 +2392,9 @@ function drawMap(){
       mapMotif(i,cx,cy,done);
       txt(String(i+1),cx,cy+20,'bold 26px '+SERIF,done?CREAM:INK);
       parchment(cx-96,cy+50,192,44);
-      txt(SCENES[i][0],cx,cy+66,'bold 18.5px '+SERIF,INK);
+      txt(SCENES[i][0],cx,cy+67,'bold 20px '+SERIF,INK);
       const st=G.stars[i]?(' · '+'★★★'.slice(0,G.stars[i])):'';
-      txt(SCENES[i][1]+' DIFFERENCES'+st,cx,cy+86,'bold 12.5px '+SANS,'#8a6a48');
+      txt(SCENES[i][1]+' DIFFERENCES'+st,cx,cy+87,'bold 13.5px '+SANS,'#8a6a48');
     }
     /* v6: a festoon row in the measured gap under each wing band */
     festoonRow(84,1196,y+154,25,wI);

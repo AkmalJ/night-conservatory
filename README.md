@@ -13,8 +13,12 @@ sprouts by the rug. Find every lie before the lanterns dim.
 
 ## The glasshouse
 
-- **12 scenes in 3 wings** — East Wing (fern trellis, moonwindow), South
-  Wing (glass dome, citrus court), West Wing (seed library, old olive).
+- **12 different places in 3 wings** — the Fern Room, Orchid Corner, the
+  Reading Nook and Moonwindow in the East; the Herb Shelf, Citrus Court,
+  the Potting Bench and Rain on Glass in the South; the Seed Library,
+  Moth Hour, the Old Olive and First Light in the West. Every scene has
+  its own architecture and layout: the window, shelf unit, big plant, cat
+  and every hiding place move from room to room.
 - **108 differences** in all, 6 to 12 per scene, drawn from 16 chunky
   hiding places: moon phase, butterfly, watering can, book, shelf pot,
   clock, extra star, cat's tail, monstera leaf, rug stripe, hanging pot,
@@ -23,9 +27,9 @@ sprouts by the rug. Find every lie before the lanterns dim.
   shape change, direction flip, pattern change, time/position shift —
   catalogued in the field guide, each stamped CAUGHT once you have caught
   that kind of lie yourself.
-- A sleeping cat in every scene, an owl and a bird on the sill, and the
-  rest of the residents — a kitten, a hedgehog, a frog, a snail, a mouse,
-  a bee and a dragonfly — celebrating on the title, map and clear screens.
+- A sleeping cat in every scene, each room with its own resident — an owl,
+  a hedgehog, a frog, a snail, a mouse, a bee, moths or a dawn bird — and
+  the rest celebrating on the title, map and clear screens.
   The pictures are laid out on a tidy grid: symmetric bunting, shelves
   with even baselines, and breathing room around every silhouette, so
   the festivity never hides a lie.

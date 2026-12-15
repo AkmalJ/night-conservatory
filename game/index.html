@@ -20,6 +20,9 @@
    observatory, spice market, orchard, pottery, rainy café, alpine hut,
    night fair, desert camp, lighthouse dawn — 108 differences in all,
    seven ways the second picture lies, and one cat asleep through it.
+   v20: each dossier battle stages different lie types (no moon/
+   butterfly/can repeat in every frame), the Mountain Stars cat is
+   awake, and flower/vase/mushroom slot objects are chunkier.
    v19: the three dossier battles no longer share one room template —
    Bakery is a vertical shopfront, Desert Camp an outdoor panorama
    with a wide sky and tent, Lighthouse Dawn a central sea arch with
@@ -277,7 +280,7 @@ const LAYOUTS=[
  {kind:'lighthouse',wall:'#fdeedd',night:'#7a5a6e',accent:'#c94a3a',floor:'#9aa48e',
   view:'seadawn',pat:'stripe',floorKind:'stone',plantKind:'palm',
   arch:[170,40,300,330,0],shelf:[24,84],plant:[522,462],cat:[252,448],
-  hang:[548,96],butterfly:[392,300],bird:[170,386],can:[360,430],
+  hang:[534,130],butterfly:[392,300],bird:[170,386],can:[360,430],
   mushroom:[120,492],flower:[468,416],vase:[468,482],resident:'bird'}];
 function sceneSlots(i){
   const L=LAYOUTS[i],[ax,ay,aw,ah]=L.arch,[sx,sy]=L.shelf;
@@ -300,7 +303,7 @@ function sceneDiffs(i){
   if(i===10)return['moon','butterfly','can','flower','hangpot','star',
     'leaf','bird','mushroom','clock','shelfpot']
     .map(id=>slots.find(s=>s.id===id));
-  if(i===11)return['moon','clock','butterfly','can','flower','hangpot',
+  if(i===11)return['moon','clock','tail','rug','vase','hangpot',
     'star','leaf','bird','mushroom','book','shelfpot']
     .map(id=>slots.find(s=>s.id===id));
   const r=rng(90210+i*733),pool=slots.slice();
@@ -1793,21 +1796,21 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
   if(!has('butterfly'))drawButterfly(P.butterfly[0],P.butterfly[1],1.08,'#e8a558','#d97a8a');
   if(!has('bird'))drawBird(P.bird[0],P.bird[1],1.05,'#7a9ab8');
   if(has('flower')){for(let i=0;i<6;i++){const a=i/6*TAU;
-      ctx.fillStyle='#d97a8a';ell(P.flower[0]+Math.cos(a)*13,P.flower[1]+Math.sin(a)*11,11,8,a);ctx.fill();}
-    ctx.fillStyle='#e8b83a';circ(P.flower[0],P.flower[1],9);ctx.fill();}
-  else{ctx.fillStyle='#c96a7a';ell(P.flower[0],P.flower[1],10,14);ctx.fill();
-    ctx.fillStyle='#e8a0ae';ell(P.flower[0]-4,P.flower[1]-6,5,8,-0.4);ctx.fill();}
+      ctx.fillStyle='#d97a8a';ell(P.flower[0]+Math.cos(a)*17,P.flower[1]+Math.sin(a)*14,14,10,a);ctx.fill();}
+    ctx.fillStyle='#e8b83a';circ(P.flower[0],P.flower[1],11);ctx.fill();}
+  else{ctx.fillStyle='#c96a7a';ell(P.flower[0],P.flower[1],13,18);ctx.fill();
+    ctx.fillStyle='#e8a0ae';ell(P.flower[0]-5,P.flower[1]-8,6,10,-0.4);ctx.fill();}
   ctx.strokeStyle=LEAF;ctx.lineWidth=4;ctx.beginPath();
   ctx.moveTo(P.flower[0],P.flower[1]+12);ctx.lineTo(P.vase[0],P.vase[1]-8);ctx.stroke();
   leafShape(P.flower[0],P.flower[1]+34,24,9,0.4,LEAF2);
-  rr(P.vase[0]-14,P.vase[1]-12,28,28,6);ctx.fillStyle=has('vase')?PLUM:TEAL;ctx.fill();
-  ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(P.vase[0]-10,P.vase[1]-12,7,28);
+  rr(P.vase[0]-18,P.vase[1]-14,36,32,7);ctx.fillStyle=has('vase')?PLUM:TEAL;ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(P.vase[0]-13,P.vase[1]-14,9,32);
   drawCan(P.can[0],P.can[1],0.9,has('can')?RUST:'#3a6a8a');
   if(has('mushroom')){
-    ctx.fillStyle='#f3ead2';rr(P.mushroom[0]-8,P.mushroom[1]-2,16,24,6);ctx.fill();
+    ctx.fillStyle='#f3ead2';rr(P.mushroom[0]-10,P.mushroom[1]-2,20,26,7);ctx.fill();
     ctx.fillStyle='#c94a3a';ctx.beginPath();
-    ctx.arc(P.mushroom[0],P.mushroom[1]+2,23,Math.PI,0);
-    ctx.quadraticCurveTo(P.mushroom[0],P.mushroom[1]+12,P.mushroom[0]-23,P.mushroom[1]+2);
+    ctx.arc(P.mushroom[0],P.mushroom[1]+2,29,Math.PI,0);
+    ctx.quadraticCurveTo(P.mushroom[0],P.mushroom[1]+14,P.mushroom[0]-29,P.mushroom[1]+2);
     ctx.fill();ctx.fillStyle='#fff3d6';
     [[-12,-10,4.4],[4,-16,5.2],[16,-4,3.8]].forEach(([dx,dy,mr])=>{
       circ(P.mushroom[0]+dx,P.mushroom[1]+dy,mr);ctx.fill();});}
@@ -1821,7 +1824,8 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
     bird:()=>drawBird(500,400,0.9,'#c96a7a')};
   (res[L.resident]||res.hedgehog)();
   drawCat(L.cat[0],L.cat[1],1.05,has('tail'),t,
-    ['#e8a558','#e0a878','#d99a68','#e8b078'][(sceneIdx/4)|0]);
+    ['#e8a558','#e0a878','#d99a68','#e8b078'][(sceneIdx/4)|0],
+    sceneIdx>=8);
   if(has('rug')){ctx.strokeStyle=TEAL;ctx.lineWidth=9;ctx.beginPath();
     ctx.ellipse(P.rug[0],P.rug[1],88,20,0,0.15,Math.PI-0.15);ctx.stroke();}
   for(let i=0;i<3;i++){bigLeaf(4,518,76,20,-0.38-i*0.3,'rgba(44,82,54,.88)');
@@ -2917,8 +2921,11 @@ if(shot==='scene'){
     startScene(shot==='battle2'?10:11);
     /* staged finds: chunky objects visible in both pictures,
        spread top / middle / bottom — no empty-floor rings */
-    const finds=shot==='battle2'?['moon','butterfly','can','flower']
-      :['moon','clock','butterfly','can','flower'];
+    /* v20: each hero teaches different lie types — Bakery shape/
+       missing/colour, Desert extra/missing/shape, Lighthouse
+       colour/shift/direction/pattern — all seven across dossier */
+    const finds=shot==='battle2'?['star','bird','can','flower']
+      :['moon','clock','vase','hangpot','mushroom'];
     finds.forEach(id=>{G.found.add(id);
       G.caught.add(G.diffs.find(d=>d.id===id).type);});
   }

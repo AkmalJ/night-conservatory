@@ -20,14 +20,11 @@
    observatory, spice market, orchard, pottery, rainy café, alpine hut,
    night fair, desert camp, lighthouse dawn — 108 differences in all,
    seven ways the second picture lies, and one cat asleep through it.
-   v18 judge-impact polish: the weakest point at rank 482 was proof —
-   one gameplay frame carried twelve themes, and thick marker rings
-   covered the very differences they marked. The dossier now stages
-   three battles in three places (Bakery, Desert Camp, Lighthouse
-   Dawn), markers are wide thin rings the difference stays visible
-   inside, and two dressing layers leave the panel edges so the
-   pictures breathe. Every decoration is unconditional and identical
-   in both pictures.
+   v19: the three dossier battles no longer share one room template —
+   Bakery is a vertical shopfront, Desert Camp an outdoor panorama
+   with a wide sky and tent, Lighthouse Dawn a central sea arch with
+   a tower and beam. Hero finds are staged on objects visible in both
+   pictures, inside wide thin rings. Decorations are unconditional.
    Everything is drawn with canvas paths at runtime: no images, no fonts,
    no network. Click either picture where it disagrees with its twin. */
 const cv=document.getElementById('cv');let ctx=cv.getContext('2d');
@@ -62,10 +59,7 @@ function shadow(x,y,rx){const g=ctx.createRadialGradient(x,y,2,x,y,rx);
 function glow(x,y,r,c){const g=ctx.createRadialGradient(x,y,2,x,y,r);
   g.addColorStop(0,c);g.addColorStop(1,'rgba(255,214,130,0)');
   ctx.fillStyle=g;circ(x,y,r);ctx.fill();}
-/* festive dressing: pennant bunting, paper lanterns, sparkle confetti */
 const FEST=['#c94a3a','#e8a558','#e6c878','#5c8a52','#2e6f6a','#d97a8a','#8a5a7a'];
-/* Bunting: one uniform flag size, uniform spacing, a repeating four-colour
-   rhythm, tilt only from the string's own slope — festive but ordered. */
 const BUNT=['#c94a3a','#e8a558','#5c8a52','#2e6f6a'];
 function bunting(x1,y1,x2,y2,sag,n,seed){
   ctx.strokeStyle='rgba(122,84,48,.75)';ctx.lineWidth=2.4;ctx.beginPath();
@@ -118,10 +112,6 @@ function sparkles(x,y,w,h,n,seed){
     else{ctx.fillStyle=FEST[(i+2)%FEST.length];
       circ(sx,sy,2.4+r()*2.2);ctx.fill();}}
 }
-/* v6 ordered festivity: every addition sits on a measured grid — uniform
-   bulb size, uniform spacing, the same four-colour rhythm as the bunting.
-   Panel decorations are unconditional in drawPanelRaw, so both pictures
-   carry them identically and no false difference is created. */
 function bulb(x,y,r,c){
   glow(x,y,r*2.6,'rgba(255,214,130,.5)');
   const g=ctx.createRadialGradient(x-r*.35,y-r*.4,1,x,y,r);
@@ -281,14 +271,14 @@ const LAYOUTS=[
   mushroom:[356,490],flower:[92,404],vase:[96,482],resident:'moth'},
  {kind:'desert',wall:'#faecd2',night:'#4a3350',accent:'#e8a558',floor:'#e0bc82',
   view:'dunes',pat:'plaster',floorKind:'sand',plantKind:'cactus',
-  arch:[318,76,232,340,1],shelf:[36,104],plant:[238,462],cat:[330,448],
-  hang:[262,100],butterfly:[150,348],bird:[392,398],can:[120,432],
-  mushroom:[452,490],flower:[526,424],vase:[526,484],resident:'hedgehog'},
+  arch:[24,92,360,302,2],shelf:[402,72],plant:[96,462],cat:[408,448],
+  hang:[500,316],butterfly:[196,330],bird:[318,374],can:[120,430],
+  mushroom:[300,492],flower:[512,416],vase:[512,482],resident:'hedgehog'},
  {kind:'lighthouse',wall:'#fdeedd',night:'#7a5a6e',accent:'#c94a3a',floor:'#9aa48e',
   view:'seadawn',pat:'stripe',floorKind:'stone',plantKind:'palm',
-  arch:[130,58,330,364,0],shelf:[36,170],plant:[522,462],cat:[262,448],
-  hang:[86,102],butterfly:[418,298],bird:[190,402],can:[150,432],
-  mushroom:[402,500],flower:[470,420],vase:[470,482],resident:'bird'}];
+  arch:[170,40,300,330,0],shelf:[24,84],plant:[522,462],cat:[252,448],
+  hang:[548,96],butterfly:[392,300],bird:[170,386],can:[360,430],
+  mushroom:[120,492],flower:[468,416],vase:[468,482],resident:'bird'}];
 function sceneSlots(i){
   const L=LAYOUTS[i],[ax,ay,aw,ah]=L.arch,[sx,sy]=L.shelf;
   const pos={
@@ -306,6 +296,12 @@ function sceneDiffs(i){
   if(i===3)return['mushroom','clock','book','hangpot','moon','butterfly','can']
     .map(id=>slots.find(s=>s.id===id));
   if(i===1)return['hangpot','star','book','moon','butterfly','can','clock']
+    .map(id=>slots.find(s=>s.id===id));
+  if(i===10)return['moon','butterfly','can','flower','hangpot','star',
+    'leaf','bird','mushroom','clock','shelfpot']
+    .map(id=>slots.find(s=>s.id===id));
+  if(i===11)return['moon','clock','butterfly','can','flower','hangpot',
+    'star','leaf','bird','mushroom','book','shelfpot']
     .map(id=>slots.find(s=>s.id===id));
   const r=rng(90210+i*733),pool=slots.slice();
   for(let k=pool.length-1;k>0;k--){const j=(r()*(k+1))|0;[pool[k],pool[j]]=[pool[j],pool[k]];}
@@ -767,8 +763,6 @@ function drawCan(x,y,s,c){
 }
 const panelCache={};
 function drawPanel(px,py,sceneIdx,second,diffIds,t,sc){
-  /* Panels are painted once per scene/variant and blitted after that;
-     only markers, ribbons and the HUD repaint per frame. */
   const key=sceneIdx+'|'+(second?diffIds.join(','):'orig');
   let c=panelCache[key];
   if(!c){
@@ -779,10 +773,6 @@ function drawPanel(px,py,sceneIdx,second,diffIds,t,sc){
   }
   sc=sc||1;ctx.drawImage(c,px-16*sc,py-16*sc,622*sc,552*sc);
 }
-/* v10 renderer: one rich ordered system, twelve different places.
-   Architecture, window shape/position, shelf unit, big plant, cat and
-   every slot object move per scene (LAYOUTS); decorations are
-   unconditional so both pictures carry them identically. */
 function archPath(ax,ay,aw,ah,shape){
   ctx.beginPath();
   if(shape===1){ctx.moveTo(ax,ay+ah);ctx.lineTo(ax,ay+aw/2);
@@ -1014,24 +1004,26 @@ function drawDepthFront(L,sceneIdx){
     sparkles(150,150,290,120,10,17);}
   else if(k==='desert'){
     ctx.strokeStyle='rgba(90,40,20,.55)';ctx.lineWidth=2.6;
-    ctx.beginPath();ctx.moveTo(92,300);ctx.lineTo(40,470);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(92,300);ctx.lineTo(144,470);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(492,222);ctx.lineTo(402,470);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(492,222);ctx.lineTo(582,470);ctx.stroke();
     for(let i=0;i<6;i++){ctx.fillStyle=['#c94a3a','#e6c878','#2e6f6a'][i%3];
-      ctx.save();ctx.translate(34+i*24,446);ctx.rotate(Math.PI/4);
+      ctx.save();ctx.translate(424+i*27,446);ctx.rotate(Math.PI/4);
       ctx.fillRect(-6,-6,12,12);ctx.restore();}
     ctx.fillStyle='#7a7a72';
     for(let i=0;i<7;i++){const a=i/7*TAU;
-      ell(486+Math.cos(a)*42,462+Math.sin(a)*13,10,7);ctx.fill();}
-    ctx.fillStyle='#ffd98a';
-    [[462,414],[486,398],[512,416]].forEach(([x,y])=>star4(x,y,4.6,'rgba(255,217,138,.95)'));
+      ell(220+Math.cos(a)*42,462+Math.sin(a)*13,10,7);ctx.fill();}
+    [[196,414],[220,398],[246,416]].forEach(([x,y])=>star4(x,y,4.6,'rgba(255,217,138,.95)'));
     ctx.strokeStyle='rgba(247,239,219,.55)';ctx.lineWidth=2;
-    [[540,420],[196,440]].forEach(([x,y])=>{
+    [[548,420],[96,440]].forEach(([x,y])=>{
       for(let i=0;i<5;i++){ctx.beginPath();
         ctx.moveTo(x-8,y-i*16);ctx.lineTo(x+8,y-i*16);ctx.stroke();}});
     ctx.fillStyle='rgba(150,100,60,.5)';
-    [[220,502],[256,510],[292,502]].forEach(([x,y])=>{
+    [[150,502],[186,510],[222,502]].forEach(([x,y])=>{
       ell(x,y,10,5,0.3);ctx.fill();ell(x+16,y+4,10,5,-0.3);ctx.fill();});}
   else if(k==='lighthouse'){
+    ctx.fillStyle='rgba(255,233,168,.20)';ctx.beginPath();
+    ctx.moveTo(512,178);ctx.lineTo(238,82);ctx.lineTo(238,152);
+    ctx.closePath();ctx.fill();
     const lg=ctx.createLinearGradient(478,0,562,0);
     lg.addColorStop(0,'rgba(90,40,20,.3)');lg.addColorStop(.45,'rgba(255,255,255,.22)');
     lg.addColorStop(1,'rgba(90,40,20,.34)');
@@ -1059,9 +1051,6 @@ function drawDepthFront(L,sceneIdx){
     ctx.fillStyle=i%2?'rgba(90,64,36,.055)':'rgba(255,252,240,.07)';
     circ(gr()*590,gr()*520,0.8+gr()*1.5);ctx.fill();}
 }
-/* v11 themed set pieces: one big readable silhouette per place, drawn
-   behind the window/shelf/cat so slot objects stay the focal hunt.
-   Everything unconditional — identical in both pictures. */
 function crate(x,y,w,c){ctx.fillStyle=c||'#b8935e';rr(x,y,w,w*0.72,5);ctx.fill();
   ctx.strokeStyle='rgba(110,82,56,.8)';ctx.lineWidth=3;rr(x,y,w,w*0.72,5);ctx.stroke();
   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y+w*0.72);
@@ -1095,8 +1084,8 @@ function drawTheme(L){
     ctx.lineTo(508,260);ctx.closePath();ctx.fill();
     drawBird(196,150,0.8,'#7a9ab8');drawBird(404,120,0.66,'#9ab8cc');}
   else if(k==='bakery'){
-    /* v17 identity at a glance: BAKERY sign + bread rack centre,
-       big brick oven left — no longer a conservatory with a stove */
+    /* shopfront silhouette: full-width awning, sign + rack, oven */
+    awning(8,26,574,'#c94a3a','#f7efdb');
     ctx.fillStyle=DEEP;rr(194,100,136,46,11);ctx.fill();
     ctx.strokeStyle=GOLD;ctx.lineWidth=2.6;rr(194,100,136,46,11);ctx.stroke();
     txt('BAKERY',262,124,'bold 27px '+SERIF,CREAM);
@@ -1318,31 +1307,31 @@ function drawTheme(L){
     star4(295,196,13,GOLD2);
     festoonRow(120,470,150,11,2);}
   else if(k==='desert'){
-    /* tent, campfire, cacti, rug stripes */
-    ctx.fillStyle='#c96a4a';ctx.beginPath();ctx.moveTo(8,470);ctx.lineTo(92,300);
-    ctx.lineTo(176,470);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#a85438';ctx.beginPath();ctx.moveTo(92,300);ctx.lineTo(176,470);
-    ctx.lineTo(92,470);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#38263f';ctx.beginPath();ctx.moveTo(62,470);ctx.lineTo(92,388);
-    ctx.lineTo(122,470);ctx.closePath();ctx.fill();
+    /* outdoor panorama: big tent right, campfire centre-left */
+    ctx.fillStyle='#c96a4a';ctx.beginPath();ctx.moveTo(392,470);ctx.lineTo(492,182);
+    ctx.lineTo(586,470);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#a85438';ctx.beginPath();ctx.moveTo(492,182);ctx.lineTo(586,470);
+    ctx.lineTo(492,470);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#38263f';ctx.beginPath();ctx.moveTo(456,470);ctx.lineTo(492,330);
+    ctx.lineTo(528,470);ctx.closePath();ctx.fill();
     ctx.strokeStyle='#6e5238';ctx.lineWidth=4;ctx.beginPath();
-    ctx.moveTo(92,300);ctx.lineTo(92,272);ctx.stroke();
-    ctx.fillStyle='#e6c878';ctx.beginPath();ctx.moveTo(92,272);ctx.lineTo(124,282);
-    ctx.lineTo(92,294);ctx.closePath();ctx.fill();
-    glow(486,448,58,'rgba(255,150,60,.7)');
+    ctx.moveTo(492,182);ctx.lineTo(492,150);ctx.stroke();
+    ctx.fillStyle='#e6c878';ctx.beginPath();ctx.moveTo(492,150);ctx.lineTo(526,161);
+    ctx.lineTo(492,174);ctx.closePath();ctx.fill();
+    glow(220,448,58,'rgba(255,150,60,.7)');
     ctx.strokeStyle='#6e5238';ctx.lineWidth=8;ctx.lineCap='round';
-    ctx.beginPath();ctx.moveTo(452,470);ctx.lineTo(520,452);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(520,470);ctx.lineTo(452,452);ctx.stroke();
-    ctx.fillStyle='#e88a3a';ell(486,436,20,26);ctx.fill();
-    ctx.fillStyle='#ffd98a';ell(486,444,11,16);ctx.fill();
-    [[540,470,1],[196,486,0.7]].forEach(([x,y,s])=>{
+    ctx.beginPath();ctx.moveTo(186,470);ctx.lineTo(254,452);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(254,470);ctx.lineTo(186,452);ctx.stroke();
+    ctx.fillStyle='#e88a3a';ell(220,436,20,26);ctx.fill();
+    ctx.fillStyle='#ffd98a';ell(220,444,11,16);ctx.fill();
+    [[548,470,0.82],[36,486,0.62]].forEach(([x,y,s])=>{
       ctx.save();ctx.translate(x,y);ctx.scale(s,s);
       ctx.fillStyle='#3e7a4e';rr(-13,-118,26,118,13);ctx.fill();
       rr(-40,-88,17,52,8);ctx.fill();rr(23,-104,17,62,8);ctx.fill();
       ctx.fillRect(-40,-46,30,14);ctx.fillRect(10,-52,30,14);
       ctx.fillStyle='#d97a8a';circ(0,-122,9);ctx.fill();ctx.restore();});
-    for(let i=0;i<5;i++){ctx.fillStyle=['#c94a3a','#e6c878','#2e6f6a','#d97a8a','#e8a558'][i];
-      ctx.fillRect(210+i*4,486-i*3,190-i*8,7);}}
+    for(let i=0;i<3;i++){ctx.fillStyle=['#c94a3a','#e6c878','#2e6f6a'][i];
+      ctx.fillRect(318+i*5,434-i*4,190-i*10,6);}}
   else if(k==='lighthouse'){
     /* lighthouse tower right, rocks + waves left, gulls */
     ctx.save();ctx.beginPath();ctx.moveTo(478,486);ctx.lineTo(492,196);
@@ -1475,11 +1464,17 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
   const P={};sceneSlots(sceneIdx).forEach(s=>P[s.id]=[s.x,s.y]);
   ctx.save();ctx.translate(px,py);
   ctx.beginPath();rr(0,0,590,520,14);ctx.clip();
-  const wg=ctx.createLinearGradient(0,0,0,520);
-  wg.addColorStop(0,L.wall);wg.addColorStop(1,'#e9dcbc');
+  const wg=ctx.createLinearGradient(0,0,0,520),outdoor=
+    L.kind==='desert'||L.kind==='lighthouse';
+  wg.addColorStop(0,L.kind==='desert'?'#54365c':
+    L.kind==='lighthouse'?'#8a6a7e':L.wall);
+  wg.addColorStop(.58,L.kind==='desert'?'#d98a5e':
+    L.kind==='lighthouse'?'#e8a878':'#e9dcbc');
+  wg.addColorStop(1,L.kind==='desert'?'#e8c088':'#e9dcbc');
   ctx.fillStyle=wg;ctx.fillRect(0,0,590,520);
-  /* v11: wall pattern per theme */
-  if(L.pat==='stripe'){ctx.fillStyle='rgba(120,130,140,.13)';
+  /* wall pattern per theme; hero outdoor scenes keep open sky */
+  if(outdoor){}
+  else if(L.pat==='stripe'){ctx.fillStyle='rgba(120,130,140,.13)';
     for(let xx=0;xx<590;xx+=44)ctx.fillRect(xx,0,20,520);}
   else if(L.pat==='check'){ctx.fillStyle='rgba(201,74,58,.10)';
     for(let yy=0;yy<520;yy+=52)for(let xx=((yy/52)%2)*52;xx<590;xx+=104)
@@ -1511,20 +1506,24 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
   const wash=ctx.createRadialGradient(300,60,40,300,60,520);
   wash.addColorStop(0,'rgba(255,220,150,.30)');wash.addColorStop(1,'rgba(255,220,150,0)');
   ctx.fillStyle=wash;ctx.fillRect(0,0,590,520);
-  drawDepthBack(L,sceneIdx);
+  if(!outdoor)drawDepthBack(L,sceneIdx);
   drawTheme(L);
-  /* festive top, ordered: two bunting arcs + lantern pair */
-  bunting(150,58,286,58,16,5,sceneIdx%4);
-  bunting(304,58,440,58,16,5,(sceneIdx+1)%4);
-  paperLantern(112,86,16,'#d97a8a');
-  paperLantern(478,86,16,'#2e6f6a');
+  if(L.kind==='desert')festoonRow(36,554,56,13,1);
+  else if(!outdoor){
+    bunting(150,58,286,58,16,5,sceneIdx%4);
+    bunting(304,58,440,58,16,5,(sceneIdx+1)%4);
+    paperLantern(112,86,16,'#d97a8a');
+    paperLantern(478,86,16,'#2e6f6a');}
   /* window */
   const [ax,ay,aw,ah,shape]=L.arch;
   ctx.save();archPath(ax,ay,aw,ah,shape);
   const ng=ctx.createLinearGradient(0,ay,0,ay+ah);
-  ng.addColorStop(0,L.night);ng.addColorStop(.34,'#3d8296');ng.addColorStop(.7,'#74b184');ng.addColorStop(1,'#a8cc8d');
-  if(L.kind==='lighthouse'){ng.addColorStop(0,'#7a5a6e');ng.addColorStop(.6,'#d98a6a');
-    ng.addColorStop(1,'#f2c078');}
+  if(L.kind==='desert'){ng.addColorStop(0,'#38263f');
+    ng.addColorStop(.55,'#8a5a6e');ng.addColorStop(1,'#e8a558');}
+  else if(L.kind==='lighthouse'){ng.addColorStop(0,'#7a5a6e');
+    ng.addColorStop(.6,'#d98a6a');ng.addColorStop(1,'#f2c078');}
+  else{ng.addColorStop(0,L.night);ng.addColorStop(.34,'#3d8296');
+    ng.addColorStop(.7,'#74b184');ng.addColorStop(1,'#a8cc8d');}
   ctx.fillStyle=ng;ctx.fill();ctx.clip();
   const sr=rng(1234+sceneIdx*17);
   for(let i=0;i<56;i++){const sx=ax+sr()*aw,sy=ay+sr()*ah*.7;
@@ -1533,13 +1532,14 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
   if(has('star'))star4(P.star[0],P.star[1],17,'#fff3d6');
   else star4(P.star[0],P.star[1],7,'rgba(255,233,176,.55)');
   glow(P.moon[0],P.moon[1],128,'rgba(255,233,176,.5)');
+  if(L.kind!=='lighthouse')
   [['rgba(140,230,190,.44)',.3],['rgba(240,170,200,.36)',.42],
    ['rgba(255,220,150,.34)',.54]].forEach(([c,u])=>{
     ctx.strokeStyle=c;ctx.lineWidth=28;ctx.lineCap='round';ctx.beginPath();
     ctx.moveTo(ax-10,ay+ah*u);
     ctx.quadraticCurveTo(ax+aw*.5,ay+ah*(u-.17),ax+aw+10,ay+ah*(u-.05));
     ctx.stroke();});
-  if(has('moon')||L.kind==='lighthouse'){
+  if(has('moon')){
     const mg=ctx.createRadialGradient(P.moon[0]-14,P.moon[1]-16,6,P.moon[0],P.moon[1],44);
     mg.addColorStop(0,'#fff6da');mg.addColorStop(1,L.kind==='lighthouse'?'#f2a65a':'#e8d29a');
     ctx.fillStyle=mg;circ(P.moon[0],P.moon[1],40);ctx.fill();
@@ -1590,8 +1590,7 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
   ctx.fillStyle='rgba(247,239,219,.10)';
   ell(ax+aw/2,ay+ah*.56,aw*.52,15);ctx.fill();
   ell(ax+aw*.42,ay+ah*.84,aw*.46,13);ctx.fill();
-  /* muntin bars: the glass has structure, centre bar clear of
-     the moon (.68) and the extra star (.34) */
+  if(!outdoor){ /* muntins + glass sheen: indoor windows only */
   ctx.fillStyle='rgba(20,48,31,.62)';
   ctx.fillRect(ax+aw/2-3,ay+16,6,ah-16);
   ctx.fillRect(ax+6,ay+ah*.58,aw-12,5);
@@ -1604,17 +1603,17 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
   ell(ax+aw/2,ay+ah*.72,aw*.55,18);ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.09)';ctx.beginPath();
   ctx.moveTo(ax+aw*.34,ay);ctx.lineTo(ax+aw*.52,ay);
-  ctx.lineTo(ax+aw*.24,ay+ah);ctx.lineTo(ax+aw*.1,ay+ah);ctx.closePath();ctx.fill();
+  ctx.lineTo(ax+aw*.24,ay+ah);ctx.lineTo(ax+aw*.1,ay+ah);ctx.closePath();ctx.fill();}
   ctx.restore();
   ctx.strokeStyle=DEEP;ctx.lineWidth=9;archPath(ax,ay,aw,ah,shape);ctx.stroke();
   ctx.strokeStyle=GOLD;ctx.lineWidth=2.4;archPath(ax+9,ay+4,aw-18,ah-4,shape);ctx.stroke();
-  for(let i=0;i<13;i++){const a=Math.PI*(1.05+i*0.075),
+  if(!outdoor)for(let i=0;i<13;i++){const a=Math.PI*(1.05+i*0.075),
       jx=ax+aw/2+Math.cos(a)*(aw/2-24),jy=ay+aw/2+Math.sin(a)*(aw/2-24);
     if(jy<ay+8)continue;
     ctx.fillStyle=BUNT[i%4];circ(jx,jy,8);ctx.fill();
     ctx.strokeStyle=GOLD;ctx.lineWidth=1.8;circ(jx,jy,8);ctx.stroke();
     ctx.fillStyle='rgba(255,255,255,.45)';circ(jx-2.6,jy-2.6,2.4);ctx.fill();}
-  if(['observatory','bookshop','lighthouse','fair'].includes(L.kind)){
+  if(['observatory','bookshop','fair'].includes(L.kind)){
     [[ax+2,1],[ax+aw-2,-1]].forEach(([cx,sd])=>{
       const cg=ctx.createLinearGradient(cx,0,cx+sd*42,0);
       cg.addColorStop(0,'#5a4066');cg.addColorStop(.55,PLUM);cg.addColorStop(1,'#38263f');
@@ -1628,7 +1627,7 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
   /* sill + residents on it */
   ctx.fillStyle='#8a6a48';rr(ax-12,ay+ah-4,aw+24,15,5);ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(ax-12,ay+ah-4,aw+24,4);
-  candle(ax+34,ay+ah-6,0.92);candle(ax+aw-34,ay+ah-6,0.92);
+  if(!outdoor){candle(ax+34,ay+ah-6,0.92);candle(ax+aw-34,ay+ah-6,0.92);}
   /* hanging pot (slot) + a plain twin */
   [[P.hangpot,has('hangpot')?TEAL:TERRA],
    ...(Math.abs(590-P.hangpot[0]-P.shelfpot[0])>96?
@@ -1641,8 +1640,15 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
     ctx.lineTo(hx+21,hy+22);ctx.lineTo(hx-21,hy+22);ctx.closePath();ctx.fill();
     ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(hx-30,hy-12,11,34);
     rr(hx-34,hy-20,68,11,4);ctx.fillStyle=hc;ctx.fill();});
-  /* shelf unit: two boards, pot + jar top, lantern mid, books + clock low */
+  /* shelf unit; hero outdoor scenes read as crates / dock posts */
   const [sx,sy]=L.shelf;
+  if(L.kind==='desert'){crate(sx+2,sy+48,86);crate(sx+96,sy+48,86,'#c9a86e');
+    crate(sx+2,sy+176,86,'#c9a86e');crate(sx+96,sy+176,86);}
+  else if(L.kind==='lighthouse'){ctx.fillStyle='#6e5238';
+    [sx+8,sx+164].forEach(x=>ctx.fillRect(x,sy-4,13,196));
+    ctx.strokeStyle='rgba(247,239,219,.75)';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(sx+14,sy+54);
+    ctx.quadraticCurveTo(sx+92,sy+76,sx+170,sy+54);ctx.stroke();}
   ctx.fillStyle='#8a6a48';rr(sx,sy+38,184,12,4);ctx.fill();
   rr(sx,sy+166,184,12,4);ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(sx,sy+38,184,3.4);
@@ -1974,11 +1980,7 @@ function ribbon(x,y,label,extra){
   txt(label,x+46,y+18,'bold 17px '+SANS,CREAM,'left');
   if(extra)txt(extra,x+w-16,y+18,'bold 16px '+SANS,GOLD2,'right');
 }
-/* Found marker, v18 wide thin ring: the difference itself stays
-   visible inside the ring instead of hiding under a thick medallion.
-   White halo + deep outline + bright green rim, small gold studs,
-   no inner dashed ring. Centre clamped to the panel grid; badge
-   flips inward near an edge, never spills. */
+/* wide thin find ring: the difference stays visible inside */
 function marker(cx,cy,r,pan,others){
   const lx=clamp(cx-pan.x,52,590*PSCALE-52),ly=clamp(cy-pan.y,52,520*PSCALE-52);
   cx=pan.x+lx;cy=pan.y+ly;
@@ -1996,9 +1998,6 @@ function marker(cx,cy,r,pan,others){
       sx2=cx+Math.cos(a)*(r-2),sy2=cy+Math.sin(a)*(r-2);
     ctx.fillStyle=GOLD2;circ(sx2,sy2,3.4);ctx.fill();
     ctx.strokeStyle=DEEP2;ctx.lineWidth=1.4;circ(sx2,sy2,3.4);ctx.stroke();}
-  /* v12: the check badge picks, of eight directions, the one
-     farthest from every other found marker and still whole
-     inside the panel — badges never stack on a neighbour ring */
   let bx=cx+r*0.78,by=cy-r*0.78,best=-1;
   for(let i=0;i<8;i++){const a=i/8*TAU+Math.PI/8,
       px=cx+Math.cos(a)*(r+13),py=cy+Math.sin(a)*(r+13),
@@ -2916,15 +2915,12 @@ if(shot==='scene'){
       G.caught.add(G.diffs.find(d=>d.id===id).type);});
   }else{
     startScene(shot==='battle2'?10:11);
-    /* farthest-point finds, spread across the whole panel */
-    const want=shot==='battle2'?4:5,picked=[G.diffs[0]];
-    while(picked.length<want){
-      let best=null,bd=-1;
-      G.diffs.forEach(d=>{if(picked.includes(d))return;
-        const m=Math.min(...picked.map(p=>Math.hypot(d.x-p.x,d.y-p.y)));
-        if(m>bd){bd=m;best=d;}});
-      picked.push(best);}
-    picked.forEach(d=>{G.found.add(d.id);G.caught.add(d.type);});
+    /* staged finds: chunky objects visible in both pictures,
+       spread top / middle / bottom — no empty-floor rings */
+    const finds=shot==='battle2'?['moon','butterfly','can','flower']
+      :['moon','clock','butterfly','can','flower'];
+    finds.forEach(id=>{G.found.add(id);
+      G.caught.add(G.diffs.find(d=>d.id===id).type);});
   }
   G.streak=3;G.score=600;G.hints=2;G.timer=134;
 }else if(shot==='map'){

@@ -1674,10 +1674,10 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
     bigLeaf(plx+6,ply-188,86,34,-1.12,LEAF);
     bigLeaf(plx-58,ply-92,84,32,-0.12,'#4a7a4e');
     potPlant(plx,ply-10,1.0,TERRA,LEAF2);}
-  /* v11 floor per theme */
-  const fg=ctx.createLinearGradient(0,448,0,520);
-  fg.addColorStop(0,L.floor);fg.addColorStop(1,'#8a6a48');
-  ctx.fillStyle=fg;ctx.fillRect(0,448,590,72);
+  /* v11 floor per theme — v34: flat clean floor tone, no dark
+     gradient strip along the panel bottom */
+  ctx.fillStyle=L.floor;ctx.fillRect(0,448,590,72);
+  ctx.fillStyle='rgba(255,244,214,.20)';ctx.fillRect(0,448,590,10);
   ctx.strokeStyle='rgba(80,55,30,.4)';ctx.lineWidth=2.4;
   for(let i=0;i<=8;i++){ctx.beginPath();ctx.moveTo(72+i*55.75,448);
     ctx.lineTo(i*73.75,520);ctx.stroke();}
@@ -1798,16 +1798,13 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
     sceneIdx>=8);
   if(has('rug')){ctx.strokeStyle=TEAL;ctx.lineWidth=9;ctx.beginPath();
     ctx.ellipse(P.rug[0],P.rug[1],88,20,0,0.15,Math.PI-0.15);ctx.stroke();}
-  /* volumetric light pass: blencong key light from upper left and a
-     whisper of vignette only — no floor occlusion band and no corner
-     shade, so object contact shadows stay single and soft */
-  const vg=ctx.createRadialGradient(295,260,230,295,260,480);
-  vg.addColorStop(0,'rgba(24,16,40,0)');vg.addColorStop(1,'rgba(24,16,40,.18)');
-  ctx.fillStyle=vg;ctx.fillRect(0,0,590,520);
+  /* volumetric light pass: blencong key light from upper left only —
+     v34: no vignette and no dark tail, so the panel bottom and floor
+     stay clean and object contact shadows stay single and soft */
   const kl=ctx.createLinearGradient(0,0,430,520);
   kl.addColorStop(0,'rgba(255,228,170,.30)');
   kl.addColorStop(.45,'rgba(255,228,170,.05)');
-  kl.addColorStop(1,'rgba(30,20,50,.07)');
+  kl.addColorStop(1,'rgba(255,228,170,0)');
   ctx.fillStyle=kl;ctx.fillRect(0,0,590,520);
   ctx.globalCompositeOperation='overlay';
   ctx.fillStyle='rgba(255,190,120,.16)';ctx.fillRect(0,0,590,520);
@@ -1819,8 +1816,7 @@ function drawPanelRaw(px,py,sceneIdx,second,diffIds,t){
     ctx.fillStyle=i%2?'rgba(60,38,18,.06)':'rgba(255,252,240,.07)';
     circ(gr2()*590,gr2()*520,0.8+gr2()*1.7);ctx.fill();}
   ctx.restore();
-  ctx.strokeStyle='rgba(10,8,20,.6)';ctx.lineWidth=15;
-  rr(px+2,py+6,590,520,16);ctx.stroke();
+  /* v34: no offset dark frame shadow under the panel */
   ctx.strokeStyle='#4a2c12';ctx.lineWidth=11;rr(px,py,590,520,15);ctx.stroke();
   ctx.strokeStyle='rgba(168,122,52,.9)';ctx.lineWidth=3;
   rr(px-3,py-3,596,526,17);ctx.stroke();
@@ -1856,8 +1852,8 @@ function paper(){
     ctx.strokeStyle=GOLD;ctx.lineWidth=2;circ(cx,cy,13);ctx.stroke();
     star4(cx,cy,7,GOLD2);});
 }
-function plaque(x,y,w,h){
-  shadow(x+w/2,y+h+4,w/2);
+function plaque(x,y,w,h,flat){
+  if(!flat)shadow(x+w/2,y+h+4,w/2);
   const g=ctx.createLinearGradient(0,y,0,y+h);
   g.addColorStop(0,'#6e4520');g.addColorStop(.5,'#4a2c12');g.addColorStop(1,'#33200e');
   rr(x,y,w,h,16);ctx.fillStyle=g;ctx.fill();
@@ -2090,7 +2086,7 @@ function drawBattle(){
   /* panels */
   const ids=G.diffs.map(d=>d.id);
   ctx.save();ctx.translate(shakeX,0);
-  shade(PANEL_L.x+311,648,320,20,.20);shade(PANEL_R.x+311,648,320,20,.20);
+  /* v34: no under-panel shade strip above the footer */
   drawPanel(PANEL_L.x,PANEL_L.y,i,false,ids,G.time,PSCALE);
   drawPanel(PANEL_R.x,PANEL_R.y,i,true,ids,G.time,PSCALE);
   ribbon(PANEL_L.x+16,PANEL_L.y+12,'KELIR KIRI · ORIGINAL',null);
@@ -2125,7 +2121,7 @@ function drawBattle(){
     star4(G.reticle.x,G.reticle.y,7,RUST);}
   ctx.restore();
   /* footer: indigo batik cloth — every find stamps a gold kawung motif */
-  plaque(10,648,1260,52);
+  plaque(10,648,1260,52,true);
   ctx.save();rr(16,654,1248,40,12);ctx.clip();
   const cg=ctx.createLinearGradient(0,654,0,694);
   cg.addColorStop(0,'#2c4470');cg.addColorStop(1,'#1a2c4e');

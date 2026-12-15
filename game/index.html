@@ -1283,7 +1283,225 @@ function drawGuide(){
   button(44,632,190,54,'← Title',()=>{G.screen='title';});
 }
 /* ---------------- clear ----------------------------------------------- */
+/* v7: the clear screen rebuilt as a full-bleed celebration — the whole
+   glass dome at festival night fills the frame (no empty cream sides),
+   shelf towers and residents parade symmetrically around the cat, ordered
+   fireworks/confetti/garlands carry the festivity, and the result sits on
+   one parchment plaque with four stat cells. Zones are measured: dome
+   80..1200, title 150..230, stars 262, parade 330..535, plaque 536..648,
+   buttons 656..704. */
 function drawClear(){
+  buttons.length=0;
+  const info=G.clearInfo||{stars:2,spare:84,wrong:1,score:2450,
+    labels:G.diffs.map(d=>d.label)};
+  /* deep festival-night ground, damask whisper, gold frame */
+  const bg=ctx.createRadialGradient(640,300,140,640,380,920);
+  bg.addColorStop(0,'#2c5a40');bg.addColorStop(.55,'#1e4633');bg.addColorStop(1,'#10291a');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(230,200,120,.07)';
+  for(let yy=34;yy<H;yy+=46)for(let xx=30+((yy/46)%2)*23;xx<W;xx+=46){
+    ctx.save();ctx.translate(xx,yy);ctx.rotate(Math.PI/4);
+    ctx.fillRect(-5,-5,10,10);ctx.restore();}
+  /* ---- the great glass dome, full bleed ---- */
+  ctx.save();
+  ctx.beginPath();ctx.ellipse(640,562,562,524,0,Math.PI,0);
+  ctx.lineTo(1202,562);ctx.lineTo(78,562);ctx.closePath();
+  const ng=ctx.createLinearGradient(0,38,0,562);
+  ng.addColorStop(0,'#173d2e');ng.addColorStop(.55,'#24513a');ng.addColorStop(1,'#2c5a40');
+  ctx.fillStyle=ng;ctx.fill();ctx.clip();
+  const sr=rng(4242);
+  for(let i=0;i<110;i++){ctx.fillStyle='rgba(255,243,214,'+(0.25+sr()*0.65)+')';
+    circ(100+sr()*1080,56+sr()*400,sr()*1.9+0.6);ctx.fill();}
+  /* ordered firework bursts, symmetric pairs */
+  const burst=(x,y,r,c1,c2)=>{
+    glow(x,y,r*1.5,'rgba(255,220,150,.35)');
+    for(let i=0;i<16;i++){const a=i/16*TAU;
+      ctx.strokeStyle=i%2?c1:c2;ctx.lineWidth=3;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r*.34,y+Math.sin(a)*r*.34);
+      ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);ctx.stroke();
+      ctx.fillStyle=i%2?c2:c1;circ(x+Math.cos(a)*(r+7),y+Math.sin(a)*(r+7),3.4);ctx.fill();}
+    star4(x,y,10,'#fff3d6');};
+  burst(292,176,52,'#e8a558','#d97a8a');burst(988,176,52,'#d97a8a','#e8a558');
+  burst(452,120,34,'#5c8a52','#e6c878');burst(828,120,34,'#e6c878','#5c8a52');
+  /* full moon at the apex, focal */
+  glow(640,104,124,'rgba(255,233,176,.5)');
+  const mg=ctx.createRadialGradient(624,86,8,640,104,48);
+  mg.addColorStop(0,'#fff6da');mg.addColorStop(1,'#e8d29a');
+  ctx.fillStyle=mg;circ(640,104,44);ctx.fill();
+  ctx.fillStyle='rgba(190,160,100,.5)';
+  [[622,92,9],[656,118,11],[638,78,7],[660,88,6]].forEach(([cx,cy,cr])=>{
+    circ(cx,cy,cr);ctx.fill();});
+  /* glass ribs: concentric arcs + radial spokes from the apex */
+  ctx.strokeStyle='rgba(230,200,120,.28)';ctx.lineWidth=2.4;
+  [0.86,0.7,0.53].forEach(k=>{ctx.beginPath();
+    ctx.ellipse(640,562,562*k,524*k,0,Math.PI,0);ctx.stroke();});
+  for(let i=0;i<=10;i++){const a=Math.PI*(1+i/10);
+    ctx.beginPath();ctx.moveTo(640+Math.cos(a)*120,562+Math.sin(a)*112);
+    ctx.lineTo(640+Math.cos(a)*562,562+Math.sin(a)*524);ctx.stroke();}
+  /* hills, pine rows, twin cottages, fireflies */
+  ctx.fillStyle='rgba(20,48,31,.6)';ctx.beginPath();ctx.moveTo(78,562);
+  ctx.lineTo(78,500);ctx.quadraticCurveTo(360,448,640,492);
+  ctx.quadraticCurveTo(920,448,1202,500);ctx.lineTo(1202,562);ctx.fill();
+  ctx.fillStyle='#173d28';ctx.beginPath();ctx.moveTo(78,562);
+  ctx.lineTo(78,536);ctx.quadraticCurveTo(640,486,1202,536);
+  ctx.lineTo(1202,562);ctx.fill();
+  const pr=rng(777);
+  for(let i=0;i<30;i++){const tx=110+pr()*1060,ty=502+pr()*46,th=28+pr()*30;
+    if(Math.abs(tx-640)<190)continue;
+    ctx.fillStyle='#10291a';ctx.beginPath();ctx.moveTo(tx,ty-th);
+    ctx.lineTo(tx-11,ty);ctx.lineTo(tx+11,ty);ctx.closePath();ctx.fill();}
+  for(let i=0;i<14;i++){const fx=140+sr()*1000,fy=420+sr()*110;
+    glow(fx,fy,11,'rgba(255,233,150,.55)');
+    ctx.fillStyle='#ffe996';circ(fx,fy,2.2);ctx.fill();}
+  /* plum curtains hugging the dome sides */
+  [[86,1],[1194,-1]].forEach(([cx,sd])=>{
+    const cg=ctx.createLinearGradient(cx,0,cx+sd*64,0);
+    cg.addColorStop(0,'#5a4066');cg.addColorStop(.55,PLUM);cg.addColorStop(1,'#38263f');
+    ctx.fillStyle=cg;ctx.beginPath();ctx.moveTo(cx,300);
+    ctx.quadraticCurveTo(cx+sd*60,350,cx+sd*50,470);
+    ctx.quadraticCurveTo(cx+sd*46,530,cx+sd*54,562);
+    ctx.lineTo(cx-sd*8,562);ctx.quadraticCurveTo(cx-sd*2,430,cx,300);ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=3;
+    for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(cx+sd*i*14,330);
+      ctx.quadraticCurveTo(cx+sd*(i*14+5),460,cx+sd*(i*14),556);ctx.stroke();}
+    ctx.strokeStyle=GOLD;ctx.lineWidth=4;ctx.beginPath();
+    ctx.moveTo(cx-sd*2,448);ctx.quadraticCurveTo(cx+sd*52,462,cx+sd*50,482);ctx.stroke();
+    ctx.fillStyle='#c94a3a';
+    ell(cx+sd*26-13,466,14,8,-0.5);ctx.fill();
+    ell(cx+sd*26+13,466,14,8,0.5);ctx.fill();
+    circ(cx+sd*26,466,6);ctx.fill();
+    ctx.fillStyle=GOLD2;circ(cx+sd*26,466,2.6);ctx.fill();});
+  ctx.restore();
+  /* dome frame: deep band, gold hairlines, jewel baubles on the arch */
+  ctx.strokeStyle=DEEP2;ctx.lineWidth=12;ctx.beginPath();
+  ctx.ellipse(640,562,562,524,0,Math.PI,0);ctx.stroke();
+  ctx.strokeStyle=GOLD;ctx.lineWidth=2.6;ctx.beginPath();
+  ctx.ellipse(640,562,552,514,0,Math.PI,0);ctx.stroke();
+  ctx.strokeStyle='rgba(230,200,120,.55)';ctx.lineWidth=1.6;ctx.beginPath();
+  ctx.ellipse(640,562,572,534,0,Math.PI,0);ctx.stroke();
+  for(let i=0;i<23;i++){const a=Math.PI*(1.03+i*0.0427),
+      jx=640+Math.cos(a)*562,jy=562+Math.sin(a)*524;
+    if(Math.hypot(jx-640,jy-104)<72)continue;
+    ctx.fillStyle=BUNT[i%4];circ(jx,jy,10);ctx.fill();
+    ctx.strokeStyle=GOLD;ctx.lineWidth=1.8;circ(jx,jy,10);ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.45)';circ(jx-3.4,jy-3.4,2.8);ctx.fill();}
+  bulbArc(640,562,524,Math.PI*1.06,Math.PI*1.94,25,null);
+  /* bunting swags + lanterns + festoon columns framing the dome */
+  bunting(44,26,520,16,34,13,0);bunting(760,16,1236,26,34,13,1);
+  bunting(96,252,428,306,26,9,2);bunting(852,306,1184,252,26,9,3);
+  paperLantern(150,138,27,'#d97a8a');paperLantern(1130,138,27,'#2e6f6a');
+  paperLantern(392,96,20,'#e8a558');paperLantern(888,96,20,'#8a5a7a');
+  festoonColumn(40,150,540,10,0);festoonColumn(1240,150,540,10,2);
+  /* ---- shelf towers: jars, books, plants, candles, symmetric ---- */
+  const tower=(cx,sd)=>{
+    ctx.fillStyle='rgba(16,41,26,.55)';rr(cx-78,318,156,224,12);ctx.fill();
+    ctx.strokeStyle='rgba(201,162,75,.7)';ctx.lineWidth=2;
+    rr(cx-78,318,156,224,12);ctx.stroke();
+    [386,458,530].forEach((sy,row)=>{
+      ctx.fillStyle='#8a6a48';rr(cx-70,sy,140,9,4);ctx.fill();
+      ctx.fillStyle='rgba(255,243,214,.35)';ctx.fillRect(cx-70,sy,140,3);
+      if(row===0){ /* glowing jars */
+        [-46,0,46].forEach((dx,i)=>{
+          glow(cx+dx,sy-24,26,'rgba(255,214,130,.5)');
+          ctx.fillStyle=['#c96a7a','#e8a558','#5c8a52'][(i+(sd>0?0:1))%3];
+          rr(cx+dx-15,sy-44,30,44,9);ctx.fill();
+          ctx.fillStyle='rgba(255,255,255,.4)';rr(cx+dx-11,sy-40,8,34,4);ctx.fill();
+          ctx.fillStyle='#9a7a2e';rr(cx+dx-12,sy-50,24,8,3);ctx.fill();
+          star4(cx+dx,sy-22,6,'rgba(255,243,214,.95)');});
+      }else if(row===1){ /* book row, uniform rhythm */
+        for(let i=0;i<7;i++){const bx=cx-60+i*18,bh=44+((i*7)%3)*7;
+          ctx.fillStyle=FEST[(i+(sd>0?2:0))%7];
+          rr(bx,sy-bh,15,bh,3);ctx.fill();
+          ctx.fillStyle='rgba(230,200,120,.85)';ctx.fillRect(bx+2,sy-bh+7,11,3);
+          ctx.fillRect(bx+2,sy-12,11,3);}
+      }else{ /* plants + candles */
+        potPlant(cx-42,sy-30,0.62,sd>0?'#cf7a4a':'#2e6f6a',LEAF2);
+        candle(cx+6,sy-2,0.95);candle(cx+44,sy-2,0.8);
+      }});
+    star4(cx,300,9,GOLD2);};
+  tower(196,1);tower(1084,-1);
+  /* ---- title + star medallions ---- */
+  txt((WINGS[(G.scene/4)|0].name+' · '+SCENES[G.scene][0]).toUpperCase(),
+    640,166,'bold 17px '+SANS,GOLD2);
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=10;ctx.shadowOffsetY=3;
+  txt('Scene complete',640,208,'bold 66px '+SERIF,CREAM);ctx.restore();
+  goldRule(470,810,240);
+  for(let i=0;i<3;i++){
+    const sx=556+i*84,on=i<info.stars;
+    glow(sx,282,44,on?'rgba(255,220,130,.55)':'rgba(255,243,214,.12)');
+    ctx.fillStyle=on?'#e8b83a':'rgba(247,239,219,.28)';
+    circ(sx,282,27);ctx.fill();
+    ctx.strokeStyle=GOLD;ctx.lineWidth=2.6;circ(sx,282,27);ctx.stroke();
+    ctx.strokeStyle='rgba(154,122,46,.8)';ctx.lineWidth=1.4;circ(sx,282,21);ctx.stroke();
+    txt(on?'★':'☆',sx,284,'34px '+SERIF,on?'#7a5410':'rgba(247,239,219,.6)');
+    leafShape(sx-30,300,26,10,2.6,LEAF2);leafShape(sx+30,300,26,10,0.55,LEAF);}
+  /* ---- resident parade around the cat, symmetric, larger ---- */
+  drawButterfly(408,352,0.95,'#d97a8a','#e8a558');
+  drawButterfly(872,352,0.95,'#8a5a7a','#d97a8a');
+  drawBee(502,330,1.05,G.time);drawDragonfly(778,330,0.9);
+  drawBird(342,392,1.05,'#2e6f6a');
+  ctx.save();ctx.translate(1280,0);ctx.scale(-1,1);
+  drawBird(342,392,1.05,'#c96a7a');ctx.restore();
+  glow(640,452,190,'rgba(255,220,150,.42)');
+  /* stage steps + laurel */
+  ctx.fillStyle='rgba(16,41,26,.65)';ell(640,530,240,30);ctx.fill();
+  ctx.strokeStyle='rgba(201,162,75,.8)';ctx.lineWidth=2.4;
+  ell(640,530,240,30);ctx.stroke();
+  ctx.fillStyle='rgba(16,41,26,.5)';ell(640,516,196,24);ctx.fill();
+  drawOwl(428,458,1.18);drawKitten(852,458,1.18);
+  drawHedgehog(340,502,1.0);drawFrog(940,502,1.0);
+  drawCat(640,446,1.22,false,G.time);
+  for(let i=0;i<7;i++){const a=Math.PI*(0.14+i*0.12);
+    leafShape(640+Math.cos(a)*158,472+Math.sin(a)*52,38,13,a+0.7,LEAF2);
+    leafShape(640-Math.cos(a)*158,472+Math.sin(a)*52,38,13,Math.PI-a-0.7,LEAF);}
+  candle(486,534,1.1);candle(794,534,1.1);
+  /* ordered confetti: petal rows + sparkle grid, symmetric */
+  petalRow(270,1010,548,21,2);
+  sparkles(320,316,640,190,18,99);
+  /* ---- result plaque: four stat cells + found labels ---- */
+  candle(214,540,1.15);candle(1066,540,1.15);
+  parchment(200,536,880,112);
+  const cells=[[G.diffs.length+' / '+G.diffs.length,'DIFFERENCES FOUND'],
+    [fmtTime(info.spare),'TIME TO SPARE'],
+    [String(info.wrong),'WRONG CLICK'+(info.wrong===1?'':'S')],
+    [String(info.score),'SCORE']];
+  cells.forEach(([big,small],i)=>{
+    const cx=310+i*220;
+    if(i>0){ctx.strokeStyle='rgba(201,162,75,.65)';ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(cx-110,552);ctx.lineTo(cx-110,596);ctx.stroke();}
+    txt(big,cx,562,'bold 30px '+SERIF,RUST);
+    txt(small,cx,586,'bold 11.5px '+SANS,INK);});
+  ctx.font='italic 15.5px '+SERIF;
+  const words=info.labels.join(' · ').split(' ');let line='',ly=610;
+  words.forEach(wd=>{
+    if(ctx.measureText(line+' '+wd).width>820&&ly<632){
+      txt(line,640,ly,'italic 15.5px '+SERIF,'#6b7a5e');line=wd;ly+=21;}
+    else line=line?line+' '+wd:wd;});
+  if(line)txt(line,640,ly,'italic 15.5px '+SERIF,'#6b7a5e');
+  /* floor lanterns, snail + mouse flanking the buttons */
+  drawLantern(116,632);drawLantern(1164,632);
+  drawSnail(236,676,0.95);drawMouse(1028,676,0.95);
+  if(G.scene<11)button(372,656,260,48,'Next scene  →',()=>startScene(G.scene+1));
+  else button(372,656,260,48,'The whole glasshouse ✓',()=>{G.screen='map';});
+  button(648,656,260,48,'All scenes',()=>{G.screen='map';});
+  /* uniform flower row along the bottom edge */
+  for(let i=0;i<32;i++){const fx=30+i*38;
+    leafShape(fx-8,714,17,7,-0.7,i%2?LEAF2:SAGE);
+    leafShape(fx+8,714,17,7,Math.PI+0.7,i%2?SAGE:LEAF2);
+    ctx.fillStyle=['#d97a8a','#e8a558','#c96a7a'][i%3];
+    circ(fx,708,5.4);ctx.fill();
+    ctx.fillStyle='#fff3d6';circ(fx,708,2);ctx.fill();}
+  /* gold frame + corner medallions over everything */
+  ctx.strokeStyle='rgba(201,162,75,.8)';ctx.lineWidth=2.4;
+  ctx.strokeRect(12,12,W-24,H-24);
+  ctx.strokeStyle='rgba(247,239,219,.35)';ctx.lineWidth=1.4;
+  ctx.strokeRect(18,18,W-36,H-36);
+  [[12,12],[W-12,12],[12,H-12],[W-12,H-12]].forEach(([cx,cy])=>{
+    ctx.fillStyle=DEEP;circ(cx,cy,13);ctx.fill();
+    ctx.strokeStyle=GOLD;ctx.lineWidth=2;circ(cx,cy,13);ctx.stroke();
+    star4(cx,cy,7,GOLD2);});
+}
+function drawClearV6(){
   /* A dedicated celebration scene, not a panel: the great arch at night,
      full moon, uniform jewel baubles, curtains, twin cottages, the cat
      asleep centre stage with the residents arranged symmetrically, and

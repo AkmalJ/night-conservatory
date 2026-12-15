@@ -390,13 +390,21 @@ function drawCat(x,y,s,tailUp,t,body,awake){
   ctx.fillStyle=PAW;ctx.strokeStyle=OUT;ctx.lineWidth=3.2;
   if(tailUp){ell(84,-38,7.6,9);}else{ell(94,9,8,7);}
   ctx.fill();ctx.stroke();
-  /* neck first: a short clean column the head and body each overlap
-     only at its ends, so head, neck and body read as separate masses */
-  ctx.fillStyle=body;ctx.beginPath();
-  ctx.moveTo(-23,-34);ctx.lineTo(23,-34);ctx.lineTo(29,-2);
-  ctx.lineTo(-29,-2);ctx.closePath();ctx.fill();
+  /* neck first: a real visible neck, narrower than head and body,
+     tapering from chin to shoulders — about 25 units of it show
+     between the chin and the collar, so she clearly has a neck */
+  const ng=ctx.createLinearGradient(-24,0,24,0);
+  ng.addColorStop(0,'#eda14c');ng.addColorStop(.55,body);
+  ng.addColorStop(1,'#b8641f');
+  ctx.fillStyle=ng;ctx.beginPath();
+  ctx.moveTo(-17,-52);ctx.quadraticCurveTo(-19,-34,-25,-6);
+  ctx.lineTo(25,-6);ctx.quadraticCurveTo(19,-34,17,-52);
+  ctx.closePath();ctx.fill();
   ctx.strokeStyle=OUT;ctx.lineWidth=4;ctx.lineJoin='round';ctx.stroke();
-  ctx.fillStyle='#f6dcb2';ell(0,-20,15,13);ctx.fill();
+  /* cream throat running down the front of the neck into the chest */
+  ctx.fillStyle='#f6dcb2';ell(0,-31,10.5,17);ctx.fill();
+  ctx.strokeStyle='rgba(122,62,20,.35)';ctx.lineWidth=2;ctx.stroke();
+  vol(-8,-42,9,12,.5);shade(13,-24,9,13,.35);
   /* upright sitting body below the neck: haunches, cream chest */
   const g=ctx.createRadialGradient(-20,-2,10,0,20,82);
   g.addColorStop(0,'#eda14c');g.addColorStop(1,body);
@@ -413,7 +421,9 @@ function drawCat(x,y,s,tailUp,t,body,awake){
   ctx.fillStyle='#f6dcb2';ell(0,12,23,28);ctx.fill();
   ctx.strokeStyle='rgba(122,62,20,.45)';ctx.lineWidth=2.4;ctx.stroke();
   vol(-10,-2,17,14,.45);
-  /* head raised clear of the body on the neck, smaller than the body */
+  /* head raised clear of the body on the visible neck, smaller than
+     the body; the whole head group sits 18 units higher than v29 */
+  ctx.save();ctx.translate(0,-18);
   const hg=ctx.createRadialGradient(-13,-80,8,0,-60,50);
   hg.addColorStop(0,'#f2ac54');hg.addColorStop(1,body);
   /* clean triangular ears, fully visible — nothing covers them */
@@ -457,6 +467,7 @@ function drawCat(x,y,s,tailUp,t,body,awake){
   ctx.strokeStyle='rgba(90,55,25,.45)';ctx.lineWidth=2;
   [-1,1].forEach(sd=>{for(let i=0;i<3;i++){ctx.beginPath();
     ctx.moveTo(sd*24,-46+i*5);ctx.lineTo(sd*40,-50+i*7);ctx.stroke();}});
+  ctx.restore();
   /* dalang dress, kept quiet: a slim batik sash low on the body and a
      small iket knot at one ear — the face and ears stay clean */
   ctx.save();ctx.beginPath();ell(0,18,60,38);ctx.clip();
@@ -473,20 +484,21 @@ function drawCat(x,y,s,tailUp,t,body,awake){
   ctx.restore();
   ctx.strokeStyle=OUT;ctx.lineWidth=4.4;ell(0,18,60,38);ctx.stroke();
   /* iket knot: one small indigo rosette at the left ear base */
-  ctx.fillStyle='#27406e';ell(-39,-79,9,6.8,-0.5);ctx.fill();
-  ctx.strokeStyle='#0e1a30';ctx.lineWidth=2.4;ell(-39,-79,9,6.8,-0.5);ctx.stroke();
-  ctx.fillStyle='#3a5a8a';ell(-33,-85,8.2,6,0.45);ctx.fill();
-  ctx.strokeStyle='#0e1a30';ell(-33,-85,8.2,6,0.45);ctx.stroke();
-  kawung(-36,-82,4.6,'rgba(255,233,168,.95)',true);
+  ctx.fillStyle='#27406e';ell(-39,-97,9,6.8,-0.5);ctx.fill();
+  ctx.strokeStyle='#0e1a30';ctx.lineWidth=2.4;ell(-39,-97,9,6.8,-0.5);ctx.stroke();
+  ctx.fillStyle='#3a5a8a';ell(-33,-103,8.2,6,0.45);ctx.fill();
+  ctx.strokeStyle='#0e1a30';ell(-33,-103,8.2,6,0.45);ctx.stroke();
+  kawung(-36,-100,4.6,'rgba(255,233,168,.95)',true);
   ctx.strokeStyle='#27406e';ctx.lineWidth=4.6;ctx.lineCap='round';ctx.beginPath();
-  ctx.moveTo(-43,-73);ctx.quadraticCurveTo(-48,-60,-45,-48);ctx.stroke();
-  /* collar sits on the neck, bell rests on the chest below it */
+  ctx.moveTo(-43,-91);ctx.quadraticCurveTo(-48,-78,-45,-66);ctx.stroke();
+  /* collar sits low on the neck so the neck shows above it,
+     bell rests on the chest below the collar */
   ctx.strokeStyle=RUST;ctx.lineWidth=6.4;ctx.beginPath();
-  ctx.ellipse(0,-30,25,10,0,0.35,Math.PI-0.35);ctx.stroke();
-  ctx.fillStyle=GOLD2;circ(0,-15,7.2);ctx.fill();
-  ctx.strokeStyle='#9a7a2e';ctx.lineWidth=2;circ(0,-15,7.2);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(-6,-13);ctx.lineTo(6,-13);ctx.stroke();
-  ctx.fillStyle='#fff6da';circ(-2.2,-18,1.9);ctx.fill();
+  ctx.ellipse(0,-25,21,7.5,0,0.3,Math.PI-0.3);ctx.stroke();
+  ctx.fillStyle=GOLD2;circ(0,-11,7.2);ctx.fill();
+  ctx.strokeStyle='#9a7a2e';ctx.lineWidth=2;circ(0,-11,7.2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-6,-9);ctx.lineTo(6,-9);ctx.stroke();
+  ctx.fillStyle='#fff6da';circ(-2.2,-14,1.9);ctx.fill();
   /* front legs and paws, drawn last so they sit clean over the sash;
      awake, her right paw lifts in a neat wave clear of her face */
   const leg=(lx,raised)=>{
@@ -507,8 +519,8 @@ function drawCat(x,y,s,tailUp,t,body,awake){
   if(awake)leg(0,true);else leg(15,false);
   /* sleep motes, only while she sleeps */
   if(!awake){const bob=Math.sin(t*1.4)*3;
-    txt('z',56,-92+bob,'italic bold 22px '+SERIF,'rgba(31,61,43,.75)');
-    txt('z',74,-112-bob,'italic bold 30px '+SERIF,'rgba(31,61,43,.55)');}
+    txt('z',56,-110+bob,'italic bold 22px '+SERIF,'rgba(31,61,43,.75)');
+    txt('z',74,-130-bob,'italic bold 30px '+SERIF,'rgba(31,61,43,.55)');}
   ctx.restore();
 }
 function drawOwl(x,y,s){
@@ -2716,9 +2728,9 @@ function drawClear(){
   /* v9: celebration pose for real — awake, eyes open, paw raised,
      leaf crown; the whole cat sits lower so crown and ears clear
      the star pill above (pill bottom 346, ears top ~355) */
-  drawCat(640,466,0.96,true,G.time,null,true);
+  drawCat(640,474,0.94,true,G.time,null,true);
   for(let i=0;i<7;i++){const a=Math.PI*(0.15+i*0.117);
-    leafShape(640+Math.cos(a)*52,384+Math.sin(a)*-12,26,10,a+2.6,i%2?LEAF2:SAGE);}
+    leafShape(640+Math.cos(a)*50,372+Math.sin(a)*-12,26,10,a+2.6,i%2?LEAF2:SAGE);}
   for(let i=0;i<7;i++){const a=Math.PI*(0.14+i*0.12);
     leafShape(640+Math.cos(a)*158,472+Math.sin(a)*52,38,13,a+0.7,LEAF2);
     leafShape(640-Math.cos(a)*158,472+Math.sin(a)*52,38,13,Math.PI-a-0.7,LEAF);}
